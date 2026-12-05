@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Tenoweb Mobile Login for WooCommerce
  * Description: Lightweight SMS.ir mobile OTP login and customer registration.
- * Version: 1.3.1
+ * Version: 1.3.2
  * Requires at least: 6.5
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -60,7 +60,7 @@ final class Tenoweb_Mobile_Login {
         add_action('admin_init', array($this,'register_settings'));
         add_action('admin_bar_menu',array($this,'toolbar_credit'),90);
         foreach(array('admin_enqueue_scripts','wp_enqueue_scripts') as $hook) add_action($hook,function() {
-            if(current_user_can('manage_woocommerce') && is_admin_bar_showing()) wp_enqueue_style('tenoweb-sms-toolbar',plugins_url('assets/toolbar.css',__FILE__),array(),'1.3.1');
+            if(current_user_can('manage_woocommerce') && is_admin_bar_showing()) wp_enqueue_style('tenoweb-sms-toolbar',plugins_url('assets/toolbar.css',__FILE__),array(),'1.3.2');
         });
         add_action('admin_enqueue_scripts',function($hook) {
             if($hook!=='toplevel_page_tenoweb-mobile') return;
@@ -270,8 +270,8 @@ final class Tenoweb_Mobile_Login {
     }
     public function template($template,$name,$path) { if(!$this->settings()['api_key'] || !$this->settings()['template_id']) return $template; return in_array($name,array('myaccount/form-login.php','checkout/form-login.php'),true) ? __DIR__.'/templates/form-login.php' : $template; }
     public function assets() {
-        wp_enqueue_style('tenoweb-mobile',plugins_url('assets/login.css',__FILE__),array(),'1.3.1');
-        wp_enqueue_script('tenoweb-mobile',plugins_url('assets/login.js',__FILE__),array(),'1.3.1',true);
+        wp_enqueue_style('tenoweb-mobile',plugins_url('assets/login.css',__FILE__),array(),'1.3.2');
+        wp_enqueue_script('tenoweb-mobile',plugins_url('assets/login.js',__FILE__),array(),'1.3.2',true);
         wp_localize_script('tenoweb-mobile','tenowebMobile',array('url'=>admin_url('admin-ajax.php')));
     }
     public function menu() { add_menu_page('ورود با موبایل','Tenoweb','manage_woocommerce','tenoweb-mobile',array($this,'admin'),'dashicons-smartphone',56); add_submenu_page('tenoweb-mobile','ورود با موبایل','ورود با موبایل','manage_woocommerce','tenoweb-mobile',array($this,'admin')); }
@@ -318,7 +318,7 @@ final class Tenoweb_Mobile_Login {
         if(!current_user_can('manage_woocommerce')) return;
         if(!$this->settings()['api_key']) { echo '<p>کلید API را در تنظیمات وارد کنید.</p>'; return; }
         $credit=$this->credit_value();
-        echo '<p>'.esc_html(is_wp_error($credit) ? 'دریافت شارژ پنل ناموفق بود.' : 'شارژ پنل: '.self::format_credit($credit)).'</p><p><small>اعتبار اعلام‌شده توسط SMS.ir؛ کش تا ۵ دقیقه.</small></p>';
+        echo '<p>'.esc_html(is_wp_error($credit) ? 'دریافت شارژ پنل ناموفق بود.' : 'شارژ پنل: '.self::format_credit($credit)).'</p><p><small>اعتبار اعلام‌شده توسط SMS.ir؛ کش تا 5 دقیقه.</small></p>';
     }
     public function admin() {
         if(!current_user_can('manage_woocommerce')) return;

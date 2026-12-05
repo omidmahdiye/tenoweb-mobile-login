@@ -12,7 +12,7 @@ final class Tenoweb_OTP_Admin_View {
             for($i=4;$i<=8;$i++) echo '<option value="'.$i.'" '.selected($s[$key],$i,false).'>'.esc_html($i).' رقم</option>';
             echo '</select>';
         } else {
-            echo '<input id="'.$id.'" name="'.Tenoweb_Mobile_Login::OPTION.'['.$key.']" type="'.$type.'" dir="ltr" value="'.esc_attr($s[$key]).'" aria-describedby="'.$id.'-help" '.($type==='number' ? 'min="'.$min.'" max="'.$max.'" step="1" required' : 'pattern="[a-zA-Z0-9_]+" required').'>';
+            echo '<input id="'.$id.'" name="'.Tenoweb_Mobile_Login::OPTION.'['.$key.']" type="'.$type.'" lang="en" dir="ltr" value="'.esc_attr($s[$key]).'" aria-describedby="'.$id.'-help" '.($type==='number' ? 'min="'.$min.'" max="'.$max.'" step="1" required' : 'pattern="[a-zA-Z0-9_]+" required').'>';
         }
         echo '<p class="tw-help" id="'.$id.'-help">'.esc_html($help).'</p></div>';
     }
@@ -23,7 +23,7 @@ final class Tenoweb_OTP_Admin_View {
         $s=$plugin->settings();$logs=($_GET['tab']??'')==='logs';
         $stored=get_option('tenoweb_mobile_logs',array());$stored=is_array($stored) ? array_values(array_filter($stored,'is_array')) : array();
         $stats=array(array('اتصال پیامکی',!empty($s['api_key']) ? 'کلید ذخیره شده' : 'نیاز به تنظیم',''),array('قالب ورود',$s['template_id'] ? '#'.$s['template_id'] : 'تنظیم نشده',''),array('ثبت گزارش',$s['logging'] ? 'فعال' : 'غیرفعال',''));
-        if($logs) $stats=array(array('رویدادهای ذخیره‌شده',count($stored).' / ۲۰۰',''),array('ورود موفق در این گزارش',count(array_filter($stored,function($r){return ($r['event']??'')==='login';})),'tw-text-success'),array('ثبت گزارش',$s['logging'] ? 'فعال' : 'غیرفعال',''));
+        if($logs) $stats=array(array('رویدادهای ذخیره‌شده',count($stored).' / 200',''),array('ورود موفق در این گزارش',count(array_filter($stored,function($r){return ($r['event']??'')==='login';})),'tw-text-success'),array('ثبت گزارش',$s['logging'] ? 'فعال' : 'غیرفعال',''));
         Tenoweb_Mobile_Admin_UI::open($logs,$stats);
         if($logs) { self::logs($s,$stored);Tenoweb_Mobile_Admin_UI::close();return; }
         echo '<form method="post" action="options.php" id="tenoweb-otp-settings" class="tw-settings-form" novalidate>';
@@ -36,21 +36,21 @@ final class Tenoweb_OTP_Admin_View {
         echo '</div><div class="tw-note">تا زمانی که کلید و شناسه قالب تنظیم نشده باشند، فرم ورود معمول ووکامرس نمایش داده می‌شود.</div></div></section>';
         Tenoweb_Mobile_Admin_UI::panel('login','تجربه ورود مشتری','طول کد و زمان انتظار برای ارسال مجدد را تنظیم کنید.');
         echo '<div class="tw-split"><div class="tw-surface"><div class="tw-fields">';
-        self::field($s,'digits','طول کد تایید','بین ۴ تا ۸ رقم؛ برای اغلب فروشگاه‌ها ۶ رقم مناسب است.');
+        self::field($s,'digits','طول کد تایید','بین 4 تا 8 رقم؛ برای اغلب فروشگاه‌ها 6 رقم مناسب است.');
         self::field($s,'resend','فاصله ارسال مجدد (ثانیه)','مشتری پیش از پایان این زمان نمی‌تواند کد دیگری درخواست کند.',10,3600);
-        echo '</div><div class="tw-note">اعتبار کد ۱۰ دقیقه است. ارسال مجدد، کد را تغییر می‌دهد؛ زمان انقضا و تعداد تلاش‌ها تمدید نمی‌شود.</div></div><aside class="tw-preview"><span class="tw-preview-label">پیش‌نمایش تجربه مشتری</span><div class="tw-phone"><span class="tw-phone-speaker"></span><span class="tw-preview-icon">'.Tenoweb_Mobile_Admin_UI::icon('login').'</span><h3>کد تایید را وارد کنید</h3><p>کد به شماره <b dir="ltr">۰۹۱۲•••۸۹</b> ارسال شد.</p><div class="tw-code-preview" data-code-preview dir="ltr">';
+        echo '</div><div class="tw-note">اعتبار کد 10 دقیقه است. ارسال مجدد، کد را تغییر می‌دهد؛ زمان انقضا و تعداد تلاش‌ها تمدید نمی‌شود.</div></div><aside class="tw-preview"><span class="tw-preview-label">پیش‌نمایش تجربه مشتری</span><div class="tw-phone"><span class="tw-phone-speaker"></span><span class="tw-preview-icon">'.Tenoweb_Mobile_Admin_UI::icon('login').'</span><h3>کد تایید را وارد کنید</h3><p>کد به شماره <b dir="ltr">0912•••89</b> ارسال شد.</p><div class="tw-code-preview" data-code-preview dir="ltr">';
         for($i=0;$i<(int)$s['digits'];$i++) echo '<span>•</span>';
         echo '</div><span class="tw-preview-submit">ورود به حساب</span><small>ارسال مجدد پس از <span data-resend-preview>'.esc_html($s['resend']).'</span> ثانیه</small></div><p class="tw-help">این پیش‌نمایش پیامکی ارسال نمی‌کند. ظاهر سایت از قالب فروشگاه پیروی می‌کند.</p></aside></div></section>';
         Tenoweb_Mobile_Admin_UI::panel('security','امنیت و محدودیت‌ها','تعداد درخواست‌ها را متناسب با ترافیک فروشگاه کنترل کنید.');
         echo '<div class="tw-surface"><div class="tw-subheading"><h3>سیاست ارسال و تایید</h3><div class="tw-actions"><button class="tw-button tw-button--quiet" type="button" data-security-profile="balanced">پیشنهاد متعادل</button><button class="tw-button tw-button--quiet" type="button" data-security-profile="strict">محدودیت بیشتر</button></div></div><p class="tw-help">پیشنهادها فقط مقادیر فرم را تغییر می‌دهند. برای اعمال، تغییرات را ذخیره کنید.</p><div class="tw-fields tw-fields--two">';
-        self::field($s,'window','بازه شمارش درخواست‌ها (ثانیه)','۳۶۰۰ ثانیه برابر با یک ساعت است.',60,86400);
+        self::field($s,'window','بازه شمارش درخواست‌ها (ثانیه)','3600 ثانیه برابر با یک ساعت است.',60,86400);
         self::field($s,'phone_limit','حداکثر ارسال به هر شماره','در بازه شمارش بالا، چند پیامک به یک شماره مجاز است؟',1,100);
         self::field($s,'ip_limit','حداکثر ارسال از هر IP','کاربران یک شبکه ممکن است IP مشترک داشته باشند.',1,1000);
         self::field($s,'attempts','حداکثر تلاش برای هر کد','ارسال مجدد، شمارنده تلاش‌های ناموفق را صفر نمی‌کند.',1,20);
         echo '</div><div class="tw-note">حساب مدیران و حساب‌های غیرمشتری با کد پیامکی وارد نمی‌شوند. ورود با رمز عبور همچنان در دسترس است.</div></div></section>';
         Tenoweb_Mobile_Admin_UI::panel('preferences','تنظیمات تکمیلی','ثبت رویداد و سازگاری با فرآیند خرید فروشگاه.');
         echo '<div class="tw-surface tw-toggle-list">';
-        self::toggle($s,'logging','ثبت گزارش ورود','تا ۲۰۰ رویداد با شماره ماسک‌شده نگهداری می‌شود. غیرفعال کردن این گزینه گزارش‌های قبلی را پاک می‌کند.');
+        self::toggle($s,'logging','ثبت گزارش ورود','تا 200 رویداد با شماره ماسک‌شده نگهداری می‌شود. غیرفعال کردن این گزینه گزارش‌های قبلی را پاک می‌کند.');
         self::toggle($s,'remove_email','اختیاری کردن ایمیل در تسویه‌حساب','فقط برای تسویه‌حساب کلاسیک ووکامرس. پیش از فعال‌سازی، نیاز افزونه‌های دیگر به ایمیل را بررسی کنید.');
         echo '</div><div class="tw-note tw-note--warning">فرم ورود پیامکی و تنظیم ایمیل برای Checkout Blocks ارائه نشده‌اند. برای ورود در فروشگاه‌های دارای تسویه‌حساب بلوکی، از صفحه حساب کاربری استفاده کنید.</div></section>';
         Tenoweb_Mobile_Admin_UI::panel('guide','راهنمای راه‌اندازی','پاسخ کوتاه به سوال‌های رایج و مسیر رفع مشکل.');
@@ -62,9 +62,9 @@ final class Tenoweb_OTP_Admin_View {
     private static function logs($s,$stored) {
         $events=self::events();$rows=array_reverse($stored);
         if(!$s['logging']) echo '<div class="tw-note tw-note--warning">ثبت گزارش غیرفعال است. برای ثبت رویدادهای بعدی، آن را در <a href="'.esc_url(Tenoweb_Mobile_Admin_UI::page_url().'#preferences').'">تنظیمات تکمیلی</a> فعال کنید.</div>';
-        echo '<section class="tw-surface tw-log-surface"><div class="tw-subheading"><div><h2>رویدادهای ورود</h2><p class="tw-help">آخرین ۲۰۰ رویداد ذخیره‌شده؛ کد تایید و کلید API در گزارش نیستند.</p></div><button class="tw-button tw-button--secondary" type="button" data-export-table="tenoweb-mobile-log-table">خروجی همه گزارش‌ها CSV</button></div><div class="tw-log-filters"><div class="tw-field"><label for="tenoweb-otp-search">جستجو</label><input type="search" id="tenoweb-otp-search" placeholder="شماره ماسک‌شده یا توضیحات…"></div><div class="tw-field"><label for="tenoweb-otp-event">نوع رویداد</label><select id="tenoweb-otp-event"><option value="">همه رویدادها</option>';
+        echo '<section class="tw-surface tw-log-surface"><div class="tw-subheading"><div><h2>رویدادهای ورود</h2><p class="tw-help">آخرین 200 رویداد ذخیره‌شده؛ کد تایید و کلید API در گزارش نیستند.</p></div><button class="tw-button tw-button--secondary" type="button" data-export-table="tenoweb-mobile-log-table">خروجی همه گزارش‌ها CSV</button></div><div class="tw-log-filters"><div class="tw-field"><label for="tenoweb-otp-search">جستجو</label><input type="search" id="tenoweb-otp-search" placeholder="شماره ماسک‌شده یا توضیحات…"></div><div class="tw-field"><label for="tenoweb-otp-event">نوع رویداد</label><select id="tenoweb-otp-event"><option value="">همه رویدادها</option>';
         foreach($events as $key=>$label) echo '<option value="'.esc_attr($key).'">'.esc_html($label).'</option>';
-        echo '</select></div><div class="tw-field"><label for="tenoweb-otp-date">تاریخ رویداد</label><input type="date" id="tenoweb-otp-date" dir="ltr"></div><button type="button" class="tw-button tw-button--quiet" data-reset-log-filters>پاک کردن فیلترها</button></div><div class="tw-table-meta"><span id="tenoweb-otp-log-count" role="status">'.count($rows).' رویداد</span><span>شماره‌های ماسک‌شده</span></div><div class="tw-table-scroll"><table class="tw-table tenoweb-otp-logs" id="tenoweb-mobile-log-table"><thead><tr><th scope="col">زمان</th><th scope="col">رویداد</th><th scope="col">شماره موبایل</th><th scope="col">توضیحات</th></tr></thead><tbody>';
+        echo '</select></div><div class="tw-field"><label for="tenoweb-otp-date">تاریخ رویداد</label><input type="date" lang="en" id="tenoweb-otp-date" dir="ltr"></div><button type="button" class="tw-button tw-button--quiet" data-reset-log-filters>پاک کردن فیلترها</button></div><div class="tw-table-meta"><span id="tenoweb-otp-log-count" role="status">'.count($rows).' رویداد</span><span>شماره‌های ماسک‌شده</span></div><div class="tw-table-scroll"><table class="tw-table tenoweb-otp-logs" id="tenoweb-mobile-log-table"><thead><tr><th scope="col">زمان</th><th scope="col">رویداد</th><th scope="col">شماره موبایل</th><th scope="col">توضیحات</th></tr></thead><tbody>';
         foreach($rows as $row) {
             $event=$row['event']??'';
             echo '<tr data-event="'.esc_attr($event).'" data-date="'.esc_attr(substr($row['time']??'',0,10)).'"><td dir="ltr">'.esc_html($row['time']??'').'</td><td><span class="tw-pill '.(in_array($event,array('sent','login'),true) ? 'tw-pill--success' : 'tw-pill--warning').'">'.esc_html($events[$event]??$event).'</span></td><td dir="ltr">'.esc_html($row['phone']??'').'</td><td>'.esc_html($row['status']??'—').'</td></tr>';

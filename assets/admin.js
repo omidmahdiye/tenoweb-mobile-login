@@ -85,9 +85,9 @@
             row.hidden = false;
         });
         document.getElementById("tenoweb-otp-log-count").textContent =
-            matches.length.toLocaleString("fa-IR") + " رویداد";
+            matches.length.toLocaleString("en-US") + " رویداد";
         document.getElementById("tenoweb-otp-page").textContent =
-            `صفحه ${(page + 1).toLocaleString("fa-IR")} از ${pages.toLocaleString("fa-IR")}`;
+            `صفحه ${(page + 1).toLocaleString("en-US")} از ${pages.toLocaleString("en-US")}`;
         document.querySelector(".tenoweb-otp-pagination").hidden =
             matches.length <= 20;
         document.querySelector(".tenoweb-otp-empty").hidden =

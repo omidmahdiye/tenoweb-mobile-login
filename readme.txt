@@ -2,7 +2,7 @@
 Tags: woocommerce, sms, sms-ir, persian
 Requires at least: 6.5
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,10 @@ The OTP form and optional email setting support classic checkout only. Use My Ac
 Security and reliability update. Request a fresh OTP after upgrading. Existing accounts must have verified mobile metadata; billing phone alone no longer grants login.
 
 == Changelog ==
+
+= 1.3.2 =
+* Use English digits consistently in dashboard counters, pagination, credit, previews, help text and validation messages.
+* Keep accepting Persian and Arabic digits in phone numbers, OTP entry and supported searches.
 
 = 1.3.1 =
 * Fix Check again: invalidate release metadata before WordPress checks plugins, and reset its recent-check throttle without removing other plugin results.
