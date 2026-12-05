@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 — 2026-12-05
+
+- Replace WordPress presentation classes with a custom responsive Persian RTL dashboard and locally bundled Vazirmatn font.
+- Add independent Tenoweb navigation, with a companion switcher when Order SMS is active.
+- Add saved-key connection checks, code-length preview, editable security presets, contextual help and save/discard feedback.
+- Add date-filtered reports, masked CSV export and accessible confirmations for destructive settings and log deletion.
+- Keep server-managed API keys read-only and prevent copying them into database settings.
+- Verify settings saves, previews, mobile layouts and standalone/combined operation in a disposable WordPress/WooCommerce site.
+
 ## 1.2.1 — 2026-12-05
 
 - Publish the maintenance release through the tested local publisher without GitHub Actions.

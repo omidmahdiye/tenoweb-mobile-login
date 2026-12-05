@@ -1,57 +1,118 @@
 (() => {
-  'use strict';
-  const form = document.getElementById('tenoweb-otp-settings');
-  if (form) {
-    let dirty = false;
-    const status = document.getElementById('tenoweb-otp-save-status');
-    function changed() { dirty = true; status.textContent = 'تغییرات ذخیره نشده است.'; }
-    form.addEventListener('input', changed);
-    form.addEventListener('change', changed);
-    form.addEventListener('submit', event => {
-      const clearKey=form.querySelector('.tenoweb-otp-clear-key input');
-      if(clearKey && clearKey.checked && !window.confirm('پاک کردن کلید مشترک، ارسال پیامک را در هر دو افزونه Tenoweb متوقف می‌کند. ادامه می‌دهید؟')) {
-        event.preventDefault();
-        return;
-      }
-      dirty = false;
+    "use strict";
+    const form = document.getElementById("tenoweb-otp-settings");
+    if (form) {
+        let dirty = false;
+        window.addEventListener("tenoweb:discard", () => {
+            dirty = false;
+        });
+        const status = document.getElementById("tenoweb-otp-save-status");
+        function changed() {
+            dirty = true;
+            status.textContent = "تغییرات ذخیره نشده است.";
+        }
+        form.addEventListener("input", changed);
+        form.addEventListener("change", changed);
+        form.addEventListener("submit", (event) => {
+            const invalid = Array.from(
+                form.querySelectorAll("input,select"),
+            ).find((input) => !input.checkValidity());
+            if (invalid) {
+                event.preventDefault();
+                window.tenowebAdmin?.openPanel(
+                    invalid.closest("[data-panel]").dataset.panel,
+                );
+                invalid.reportValidity();
+                return;
+            }
+            dirty = false;
+        });
+        window.addEventListener("beforeunload", (event) => {
+            if (dirty) {
+                event.preventDefault();
+                event.returnValue = "";
+            }
+        });
+        form.querySelector(".tenoweb-otp-reveal").addEventListener(
+            "click",
+            (event) => {
+                const input = document.getElementById("tenoweb-api_key");
+                const visible = input.type === "password";
+                input.type = visible ? "text" : "password";
+                event.currentTarget.textContent = visible
+                    ? "پنهان کردن"
+                    : "نمایش";
+                event.currentTarget.setAttribute(
+                    "aria-pressed",
+                    String(visible),
+                );
+            },
+        );
+    }
+    const table = document.querySelector(".tenoweb-otp-logs");
+    if (!table) return;
+    const rows = Array.from(table.querySelectorAll("tbody tr"));
+    const search = document.getElementById("tenoweb-otp-search");
+    const event = document.getElementById("tenoweb-otp-event");
+    const previous = document.getElementById("tenoweb-otp-prev");
+    const next = document.getElementById("tenoweb-otp-next");
+    const date = document.getElementById("tenoweb-otp-date");
+    date?.addEventListener("change", () => {
+        page = 0;
+        render();
     });
-    window.addEventListener('beforeunload', event => { if (dirty) { event.preventDefault(); event.returnValue = ''; } });
-    form.querySelector('.tenoweb-otp-reveal').addEventListener('click', event => {
-      const input = document.getElementById('tenoweb-api_key');
-      const visible = input.type === 'password';
-      input.type = visible ? 'text' : 'password';
-      event.currentTarget.textContent = visible ? 'پنهان کردن' : 'نمایش';
-      event.currentTarget.setAttribute('aria-pressed', String(visible));
+    let page = 0;
+    const digits = (text) =>
+        text.replace(/[۰-۹٠-٩]/g, (c) =>
+            "۰۱۲۳۴۵۶۷۸۹".includes(c)
+                ? "۰۱۲۳۴۵۶۷۸۹".indexOf(c)
+                : "٠١٢٣٤٥٦٧٨٩".indexOf(c),
+        );
+    function render() {
+        const query = digits(search.value.trim()).toLowerCase();
+        const matches = rows.filter(
+            (row) =>
+                (!event.value || row.dataset.event === event.value) &&
+                (!date?.value || row.dataset.date === date.value) &&
+                digits(row.textContent).toLowerCase().includes(query),
+        );
+        const pages = Math.max(1, Math.ceil(matches.length / 20));
+        page = Math.max(0, Math.min(page, pages - 1));
+        rows.forEach((row) => {
+            row.hidden = true;
+        });
+        matches.slice(page * 20, page * 20 + 20).forEach((row) => {
+            row.hidden = false;
+        });
+        document.getElementById("tenoweb-otp-log-count").textContent =
+            matches.length.toLocaleString("fa-IR") + " رویداد";
+        document.getElementById("tenoweb-otp-page").textContent =
+            `صفحه ${(page + 1).toLocaleString("fa-IR")} از ${pages.toLocaleString("fa-IR")}`;
+        document.querySelector(".tenoweb-otp-pagination").hidden =
+            matches.length <= 20;
+        document.querySelector(".tenoweb-otp-empty").hidden =
+            matches.length > 0;
+        document.querySelector(".tenoweb-otp-empty").textContent = rows.length
+            ? "گزارشی با این جستجو پیدا نشد."
+            : "هنوز گزارشی ثبت نشده است.";
+        previous.disabled = page === 0;
+        next.disabled = page >= pages - 1;
+    }
+    search.addEventListener("input", () => {
+        page = 0;
+        render();
     });
-  }
-  const clearForm=document.querySelector('.tenoweb-otp-clear');
-  if(clearForm) clearForm.addEventListener('submit',event=>{if(!window.confirm('همه گزارش‌های ذخیره‌شده پاک شوند؟')) event.preventDefault();});
-  const table = document.querySelector('.tenoweb-otp-logs');
-  if (!table) return;
-  const rows = Array.from(table.querySelectorAll('tbody tr'));
-  const search = document.getElementById('tenoweb-otp-search');
-  const event = document.getElementById('tenoweb-otp-event');
-  const previous = document.getElementById('tenoweb-otp-prev');
-  const next = document.getElementById('tenoweb-otp-next');
-  let page = 0;
-  const digits = text => text.replace(/[۰-۹٠-٩]/g, c => '۰۱۲۳۴۵۶۷۸۹'.includes(c) ? '۰۱۲۳۴۵۶۷۸۹'.indexOf(c) : '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
-  function render() {
-    const query = digits(search.value.trim()).toLowerCase();
-    const matches = rows.filter(row => (!event.value || row.dataset.event === event.value) && digits(row.textContent).toLowerCase().includes(query));
-    const pages = Math.max(1, Math.ceil(matches.length / 20));
-    page = Math.max(0, Math.min(page, pages - 1));
-    rows.forEach(row => { row.hidden = true; });
-    matches.slice(page * 20, page * 20 + 20).forEach(row => { row.hidden = false; });
-    document.getElementById('tenoweb-otp-log-count').textContent = matches.length.toLocaleString('fa-IR') + ' رویداد';
-    document.getElementById('tenoweb-otp-page').textContent = `صفحه ${(page + 1).toLocaleString('fa-IR')} از ${pages.toLocaleString('fa-IR')}`;
-    document.querySelector('.tenoweb-otp-pagination').hidden = matches.length <= 20;
-    document.querySelector('.tenoweb-otp-empty').hidden = matches.length > 0;
-    document.querySelector('.tenoweb-otp-empty').textContent = rows.length ? 'گزارشی با این جستجو پیدا نشد.' : 'هنوز گزارشی ثبت نشده است.';
-    previous.disabled = page === 0; next.disabled = page >= pages - 1;
-  }
-  search.addEventListener('input', () => { page = 0; render(); });
-  event.addEventListener('change', () => { page = 0; render(); });
-  previous.addEventListener('click', () => { page--; render(); });
-  next.addEventListener('click', () => { page++; render(); });
-  render();
+    event.addEventListener("change", () => {
+        page = 0;
+        render();
+    });
+    previous.addEventListener("click", () => {
+        page--;
+        render();
+    });
+    next.addEventListener("click", () => {
+        page++;
+        render();
+    });
+    render();
 })();

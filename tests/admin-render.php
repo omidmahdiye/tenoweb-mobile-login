@@ -20,15 +20,16 @@ function selected($a,$b,$echo=true) {return $a==$b?'selected':'';}
 function submit_button($text,$type,$name,$wrap=true) {echo '<button type="submit" class="button button-primary" name="'.esc_attr($name).'">'.esc_html($text).'</button>';}
 require dirname(__DIR__).'/tenoweb-mobile-login.php';
 $plugin=new Tenoweb_Mobile_Login();
-$base='<!doctype html><html lang="fa" dir="rtl"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px Tahoma,Arial;background:#f0f0f1;margin:24px}input,select,button{box-sizing:border-box;font:inherit;border:1px solid #8c8f94;border-radius:3px;padding:8px}button{cursor:pointer;background:#f6f7f7;color:#2271b1}.button-primary{background:#2271b1;color:white}table{width:100%;border-collapse:collapse}h1,h2{line-height:1.5}</style><link rel="stylesheet" href="../assets/admin.css"><link rel="stylesheet" href="../assets/admin-enhancements.css">';
+$base='<!doctype html><html lang="fa" dir="rtl"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px Tahoma,Arial;background:#f0f0f1;margin:24px}input,select,button{box-sizing:border-box;font:inherit;border:1px solid #8c8f94;border-radius:3px;padding:8px}button{cursor:pointer;background:#f6f7f7;color:#2271b1}.button-primary{background:#2271b1;color:white}table{width:100%;border-collapse:collapse}h1,h2{line-height:1.5}</style><link rel="stylesheet" href="../assets/admin-ui.css">';
 foreach(array('settings','logs') as $tab) {
     $_GET['tab']=$tab;ob_start();$plugin->admin();$html=ob_get_clean();
     if(strpos($html,'Tenoweb | SMS.ir')===false) throw new RuntimeException('Tenoweb brand missing from settings UI');
+    if(preg_match('/class="[^"]*\b(wrap|widefat|button-primary|description)\b/',$html)) throw new RuntimeException('WordPress presentation class leaked');
     if($tab==='settings') {
         foreach(array_keys(Tenoweb_Mobile_Login::defaults()) as $key) if(substr_count($html,'name="tenoweb_mobile_settings['.$key.']"')!==1) throw new RuntimeException('Missing or duplicate setting: '.$key);
-        if(strpos($html,'value="test-example-key"')!==false || strpos($html,'کلید API مشترک')===false || strpos($html,'tenoweb-otp-jump')===false) throw new RuntimeException('Shared API privacy or settings navigation failed');
+        if(strpos($html,'value="test-example-key"')!==false || strpos($html,'data-panel-link=')===false || strpos($html,'page=tenoweb-order-sms')!==false) throw new RuntimeException('Shared API privacy or settings navigation failed');
     }
     if($tab==='logs' && (strpos($html,'0912***89')===false || strpos($html,'کد ارسال‌شده')!==false || strpos($html,'01234')!==false || strpos($html,'ارسال کد تایید')===false)) throw new RuntimeException('Masked log presentation failed');
-    file_put_contents(__DIR__.'/admin-'.$tab.'.html',$base.$html.'<script src="../assets/admin.js"></script></html>');
+    file_put_contents(__DIR__.'/admin-'.$tab.'.html',$base.$html.'<script src="../assets/admin-ui.js"></script><script src="../assets/admin.js"></script></html>');
 }
 echo "Settings render once; logs show masked phones and no OTP values.\n";

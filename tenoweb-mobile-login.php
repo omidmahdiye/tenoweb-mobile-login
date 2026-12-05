@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Tenoweb Mobile Login for WooCommerce
  * Description: Lightweight SMS.ir mobile OTP login and customer registration.
- * Version: 1.2.1
+ * Version: 1.3.0
  * Requires at least: 6.5
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -17,6 +17,7 @@
 defined('ABSPATH') || exit;
 require_once __DIR__.'/includes/updater.php';
 new Tenoweb_Mobile_Login_Updater(__FILE__);
+require_once __DIR__.'/includes/admin-ui.php';
 require_once __DIR__.'/includes/admin-view.php';
 
 final class Tenoweb_Mobile_Login {
@@ -44,6 +45,7 @@ final class Tenoweb_Mobile_Login {
         return (string)($order['api_key']??'');
     }
     public function __construct() {
+        Tenoweb_Mobile_Admin_UI::register(array(__CLASS__,'api_key'));
         add_filter('woocommerce_locate_template', array($this,'template'), 99, 3);
         add_action('woocommerce_before_customer_login_form', array($this,'assets'));
         add_action('wp_enqueue_scripts', function() { if (function_exists('is_checkout') && is_checkout()) $this->assets(); });
@@ -58,13 +60,14 @@ final class Tenoweb_Mobile_Login {
         add_action('admin_init', array($this,'register_settings'));
         add_action('admin_bar_menu',array($this,'toolbar_credit'),90);
         foreach(array('admin_enqueue_scripts','wp_enqueue_scripts') as $hook) add_action($hook,function() {
-            if(current_user_can('manage_woocommerce') && is_admin_bar_showing()) wp_enqueue_style('tenoweb-sms-toolbar',plugins_url('assets/toolbar.css',__FILE__),array(),'1.2.1');
+            if(current_user_can('manage_woocommerce') && is_admin_bar_showing()) wp_enqueue_style('tenoweb-sms-toolbar',plugins_url('assets/toolbar.css',__FILE__),array(),'1.3.0');
         });
         add_action('admin_enqueue_scripts',function($hook) {
             if($hook!=='toplevel_page_tenoweb-mobile') return;
-            wp_enqueue_style('tenoweb-otp-admin',plugins_url('assets/admin.css',__FILE__),array(),'1.2.1');
-            wp_enqueue_style('tenoweb-otp-admin-enhancements',plugins_url('assets/admin-enhancements.css',__FILE__),array('tenoweb-otp-admin'),(string)filemtime(__DIR__.'/assets/admin-enhancements.css'));
-            wp_enqueue_script('tenoweb-otp-admin',plugins_url('assets/admin.js',__FILE__),array(),(string)filemtime(__DIR__.'/assets/admin.js'),true);
+            wp_enqueue_style('tenoweb-admin-ui',plugins_url('assets/admin-ui.css',__FILE__),array(),(string)filemtime(__DIR__.'/assets/admin-ui.css'));
+            wp_enqueue_script('tenoweb-admin-ui',plugins_url('assets/admin-ui.js',__FILE__),array(),(string)filemtime(__DIR__.'/assets/admin-ui.js'),true);
+            wp_localize_script('tenoweb-admin-ui','tenowebAdminUI',array('url'=>admin_url('admin-ajax.php'),'action'=>'tenoweb_mobile_admin_connection','nonce'=>wp_create_nonce('tenoweb_mobile_admin_connection')));
+            wp_enqueue_script('tenoweb-otp-admin',plugins_url('assets/admin.js',__FILE__),array('tenoweb-admin-ui'),(string)filemtime(__DIR__.'/assets/admin.js'),true);
         });
         add_action('wp_dashboard_setup', function() { if(current_user_can('manage_woocommerce')) wp_add_dashboard_widget('tenoweb_credit','SMS.ir — شارژ پنل',array($this,'credit')); });
         add_filter('woocommerce_checkout_fields', function($fields) { if($this->settings()['remove_email']) $fields['billing']['billing_email']['required']=false; return $fields; });
@@ -267,11 +270,11 @@ final class Tenoweb_Mobile_Login {
     }
     public function template($template,$name,$path) { if(!$this->settings()['api_key'] || !$this->settings()['template_id']) return $template; return in_array($name,array('myaccount/form-login.php','checkout/form-login.php'),true) ? __DIR__.'/templates/form-login.php' : $template; }
     public function assets() {
-        wp_enqueue_style('tenoweb-mobile',plugins_url('assets/login.css',__FILE__),array(),'1.2.1');
-        wp_enqueue_script('tenoweb-mobile',plugins_url('assets/login.js',__FILE__),array(),'1.2.1',true);
+        wp_enqueue_style('tenoweb-mobile',plugins_url('assets/login.css',__FILE__),array(),'1.3.0');
+        wp_enqueue_script('tenoweb-mobile',plugins_url('assets/login.js',__FILE__),array(),'1.3.0',true);
         wp_localize_script('tenoweb-mobile','tenowebMobile',array('url'=>admin_url('admin-ajax.php')));
     }
-    public function menu() { add_menu_page('ورود با موبایل','ورود با موبایل','manage_woocommerce','tenoweb-mobile',array($this,'admin'),'dashicons-smartphone',56); }
+    public function menu() { add_menu_page('ورود با موبایل','Tenoweb','manage_woocommerce','tenoweb-mobile',array($this,'admin'),'dashicons-smartphone',56); add_submenu_page('tenoweb-mobile','ورود با موبایل','ورود با موبایل','manage_woocommerce','tenoweb-mobile',array($this,'admin')); }
     public function register_settings() {
         register_setting('tenoweb_mobile',self::OPTION,array('sanitize_callback'=>array($this,'sanitize')));
         add_filter('option_page_capability_tenoweb_mobile',function(){ return 'manage_woocommerce'; });
@@ -281,9 +284,11 @@ final class Tenoweb_Mobile_Login {
         foreach($input as $value) if(!is_scalar($value) && $value!==null) return get_option(self::OPTION,self::defaults());
         $out=self::defaults();
         $api_key=trim((string)($input['api_key']??''));
-        if(!empty($input['clear_api_key'])) update_option(self::SHARED_API_OPTION,'',false);
-        elseif($api_key!=='') update_option(self::SHARED_API_OPTION,sanitize_text_field($api_key),false);
-        elseif(self::api_key()!=='') update_option(self::SHARED_API_OPTION,self::api_key(),false);
+        if(!defined('TENOWEB_SMS_API_KEY')) {
+            if(!empty($input['clear_api_key'])) update_option(self::SHARED_API_OPTION,'',false);
+            elseif($api_key!=='') update_option(self::SHARED_API_OPTION,sanitize_text_field($api_key),false);
+            elseif(self::api_key()!=='') update_option(self::SHARED_API_OPTION,self::api_key(),false);
+        }
         $out['api_key']='';
         $out['parameter']=preg_replace('/[^a-zA-Z0-9_]/','',$input['parameter']??'CODE') ?: 'CODE';
         foreach(array('template_id'=>array(0,PHP_INT_MAX),'digits'=>array(4,8),'resend'=>array(10,3600),'window'=>array(60,86400),'phone_limit'=>array(1,100),'ip_limit'=>array(1,1000),'attempts'=>array(1,20)) as $key=>$bounds) $out[$key]=max($bounds[0],min($bounds[1],absint($input[$key]??$out[$key])));
