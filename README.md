@@ -4,7 +4,7 @@
 
 SMS.ir one-time-code customer login with Persian UI and Iranian mobile-number normalization.
 
-Version **1.6.1** · GPL-2.0-or-later · PHP 7.4+ · WordPress 6.5+ · WooCommerce optional.
+Version **1.6.2** · GPL-2.0-or-later · PHP 7.4+ · WordPress 6.5+ · WooCommerce optional.
 
 ## Install
 
@@ -118,7 +118,7 @@ Older updaters cleared their metadata cache after WordPress checked plugins. If 
 
 ## Authentication settings and standalone use
 
-Open **Teno SMS Login/Signup → تجربه ورود**:
+Open **Teno SMS Login/Signup → ورود و ثبت‌نام**:
 
 - **ورود و بازیابی با رمز عبور** controls customer/subscriber password authentication and password recovery. It defaults to enabled to preserve existing installations. Turning it off hides the forms and rejects password authentication and reset requests server-side, including standard WordPress/WooCommerce customer login. Existing sessions are not revoked. Administrative/editorial accounts retain their normal WordPress login; this customer form never authenticates privileged accounts.
 - **ثبت‌نام با ایمیل و رمز عبور** is off by default and requires password login. The user supplies a username and email, receives a WordPress reset link, then chooses a password of at least 12 characters. New accounts use the `subscriber` role without WooCommerce or `customer` with it, never the site's configurable default role. Turning it off rejects standard registration hooks as well as this signup form; SMS signup remains available.
