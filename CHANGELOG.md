@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.1 — 2026-12-05
+
+- Route customer password login to WooCommerce My Account instead of wp-login.php, including sites using a hidden admin login URL.
+- Add a matching mobile-friendly password form with password-manager autocomplete, remember-me, WooCommerce nonce validation and standard login hooks.
+- Link password recovery directly to the WooCommerce lost-password endpoint and preserve safe account/checkout returns.
+- Verify incorrect/correct passwords, recovery navigation, OTP return and checkout login with wp-login.php blocked, plus 320px/390px/desktop layouts.
+
 ## 1.4.0 — 2026-12-05
 
 - Redesign customer phone and OTP screens with scoped styling, local Persian typography, English digits, clear steps and large touch targets.

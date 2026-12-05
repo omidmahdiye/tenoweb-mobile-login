@@ -119,7 +119,13 @@ form.tenoweb-mobile .tenoweb-field-label {
     margin: 0 0 9px;
     color: var(--tenoweb-login-ink);
 }
-form.tenoweb-mobile input:is([name="phone"], [name="code"]) {
+form.tenoweb-mobile
+    input:is(
+        [name="phone"],
+        [name="code"],
+        [name="username"],
+        [name="password"]
+    ) {
     appearance: none;
     display: block;
     width: 100%;
@@ -437,4 +443,40 @@ form.tenoweb-mobile .tenoweb-status[data-kind="announcement"] {
     border: 0;
     overflow: hidden;
     clip-path: inset(50%);
+}
+
+form.tenoweb-password .tenoweb-password-label {
+    margin-top: 20px;
+}
+form.tenoweb-password input:is([name="username"], [name="password"]) {
+    font-size: 16px;
+    letter-spacing: normal;
+}
+form.tenoweb-password .tenoweb-remember {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin: 14px 0;
+    cursor: pointer;
+    font-size: 13px;
+}
+form.tenoweb-password .tenoweb-remember input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--tenoweb-login-accent);
+}
+form.tenoweb-password .tenoweb-password-recovery {
+    margin: 12px 0 0;
+    text-align: center;
+    font-size: 13px;
+}
+form.tenoweb-password .tenoweb-password-recovery a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--tenoweb-login-accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
 }

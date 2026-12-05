@@ -269,3 +269,8 @@ assert.equal(expiredSession.send.disabled, false);
 console.log(
     "Phone validation, English digits, autofill submission, cooldowns, expiry, recovery, duplicate protection and success redirect passed.",
 );
+
+vm.runInNewContext(source, {
+    document: { querySelectorAll: () => [{ dataset: { mode: "password" } }] },
+});
+console.log("Native password form is ignored by OTP initialization.");

@@ -4,7 +4,7 @@ if(is_user_logged_in()) return;
 do_action('woocommerce_before_customer_login_form');
 $form_id=wp_unique_id('tenoweb-login-');
 $is_checkout_flow=function_exists('is_checkout') && is_checkout();
-$login_redirect=$is_checkout_flow ? wc_get_checkout_url() : wc_get_page_permalink('myaccount');
+$password_url=Tenoweb_Mobile_Login::password_url($is_checkout_flow);
 ?>
 <form class="woocommerce-form woocommerce-form-login login tenoweb-mobile" data-context="<?php echo $is_checkout_flow ? 'checkout' : 'account'; ?>" dir="rtl" lang="fa" novalidate aria-labelledby="<?php echo esc_attr($form_id); ?>-title">
     <header class="tenoweb-login-header">
@@ -32,7 +32,7 @@ $login_redirect=$is_checkout_flow ? wc_get_checkout_url() : wc_get_page_permalin
     <div class="tenoweb-trap" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
     <p id="<?php echo esc_attr($form_id); ?>-status" class="tenoweb-status" role="status" aria-live="polite" aria-atomic="true"></p>
     <button class="tenoweb-retry" type="button" hidden>تلاش دوباره برای اتصال</button>
-    <footer class="tenoweb-login-footer"><a href="<?php echo esc_url(wp_login_url($login_redirect)); ?>">ورود با رمز عبور</a></footer>
+    <footer class="tenoweb-login-footer"><a href="<?php echo esc_url($password_url); ?>">ورود با رمز عبور</a></footer>
     <noscript><p class="tenoweb-no-script">برای ورود پیامکی جاوااسکریپت را فعال کنید یا از ورود با رمز عبور استفاده کنید.</p></noscript>
 </form>
 <?php do_action('woocommerce_after_customer_login_form'); ?>

@@ -2,7 +2,7 @@
 
 SMS.ir one-time-code customer login with Persian UI and Iranian mobile-number normalization.
 
-Version **1.4.0** · GPL-2.0-or-later · PHP 7.4+ · WordPress 6.5+ · WooCommerce required.
+Version **1.4.1** · GPL-2.0-or-later · PHP 7.4+ · WordPress 6.5+ · WooCommerce required.
 
 ## Install
 
@@ -112,3 +112,5 @@ The mobile panel includes code-length preview and editable rate-limit presets. T
 ### Updating from 1.2.x or 1.3.0
 
 Older updaters cleared their metadata cache after WordPress checked plugins. If Check again shows nothing, wait at least one minute on the Updates screen and click it again. If the update remains unavailable, upload the latest installable ZIP through Plugins → Add New → Upload Plugin and choose to replace the installed version. Do not delete the plugin first. Version 1.3.1 fixes the manual-check ordering for future updates. Host access to WordPress.org and GitHub is still required for online update discovery.
+
+Customer password login stays on WooCommerce My Account (`tenoweb_login=password`); recovery uses the WooCommerce lost-password endpoint. The plugin does not link customers to `wp-login.php` or require revealing a hidden administrative login URL. Password submissions use WooCommerce's normal authentication handler and login-form extension hooks.

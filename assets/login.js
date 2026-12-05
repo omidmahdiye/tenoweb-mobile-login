@@ -15,6 +15,8 @@
     const duration = (seconds) =>
         `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     document.querySelectorAll(".tenoweb-mobile").forEach((form) => {
+        // Password forms submit through WooCommerce's nonce-protected login handler.
+        if (form.dataset.mode === "password") return;
         if (form.dataset.ready) return;
         form.dataset.ready = "true";
         const phone = form.elements.phone,
