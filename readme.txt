@@ -2,7 +2,7 @@
 Tags: woocommerce, sms, sms-ir, persian
 Requires at least: 6.5
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,9 @@ The OTP form and optional email setting support classic checkout only. Use My Ac
 Security and reliability update. Request a fresh OTP after upgrading. Existing accounts must have verified mobile metadata; billing phone alone no longer grants login.
 
 == Changelog ==
+
+= 1.3.1 =
+* Fix Check again: invalidate release metadata before WordPress checks plugins, and reset its recent-check throttle without removing other plugin results.
 
 = 1.3.0 =
 * Custom Persian RTL dashboard with scoped styles, bundled Vazirmatn typography and responsive navigation.
