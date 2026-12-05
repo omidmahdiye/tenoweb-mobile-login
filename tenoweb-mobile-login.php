@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Teno SMS Login/Signup
  * Description: Lightweight SMS.ir mobile OTP login and customer registration.
- * Version: 1.6.2
+ * Version: 1.6.3
  * Requires at least: 6.5
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -62,11 +62,11 @@ final class Tenoweb_Mobile_Login {
             add_action('wp_ajax_tenoweb_mobile_'.$action, array($this,'ajax'));
         }
         add_action('admin_menu', array($this,'menu'));
-        add_action('admin_enqueue_scripts',function(){wp_enqueue_style('teno-login-menu',plugins_url('assets/menu.css',__FILE__),array(),'1.6.2');});
+        add_action('admin_enqueue_scripts',function(){wp_enqueue_style('teno-login-menu',plugins_url('assets/menu.css',__FILE__),array(),'1.6.3');});
         add_action('admin_init', array($this,'register_settings'));
         add_action('admin_bar_menu',array($this,'toolbar_credit'),90);
         foreach(array('admin_enqueue_scripts','wp_enqueue_scripts') as $hook) add_action($hook,function() {
-            if(current_user_can('manage_options') && is_admin_bar_showing()) wp_enqueue_style('tenoweb-sms-toolbar',plugins_url('assets/toolbar.css',__FILE__),array(),'1.6.2');
+            if(current_user_can('manage_options') && is_admin_bar_showing()) wp_enqueue_style('tenoweb-sms-toolbar',plugins_url('assets/toolbar.css',__FILE__),array(),'1.6.3');
         });
         add_action('admin_enqueue_scripts',function($hook) {
             if($hook!=='toplevel_page_tenoweb-mobile') return;
@@ -312,8 +312,8 @@ final class Tenoweb_Mobile_Login {
         return __DIR__.'/templates/form-login.php';
     }
     public function assets() {
-        wp_enqueue_style('tenoweb-mobile',plugins_url('assets/login.css',__FILE__),array(),'1.6.2');
-        wp_enqueue_script('tenoweb-mobile',plugins_url('assets/login.js',__FILE__),array(),'1.6.2',true);
+        wp_enqueue_style('tenoweb-mobile',plugins_url('assets/login.css',__FILE__),array(),'1.6.3');
+        wp_enqueue_script('tenoweb-mobile',plugins_url('assets/login.js',__FILE__),array(),'1.6.3',true);
         wp_localize_script('tenoweb-mobile','tenowebMobile',array('url'=>admin_url('admin-ajax.php')));
     }
     public function menu() { add_menu_page('Teno SMS Login/Signup','Teno SMS Login/Signup','manage_options','tenoweb-mobile',array($this,'admin'),'dashicons-smartphone',56); }

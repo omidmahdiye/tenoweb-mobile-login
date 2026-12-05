@@ -35,8 +35,8 @@ $_GET['tenoweb_login']='signup';verify(Teno_Login_Frontend::mode()==='password',
 verify($front->registration_policy(new WP_Error())->has_errors(),'Independent signup policy not enforced');
 $settings['password_signup']=1;verify(Teno_Login_Frontend::mode()==='signup','Enabled signup unavailable');
 $_COOKIE['teno_auth_csrf']=str_repeat('a',64);$_POST=array('teno_action'=>'password','teno_nonce'=>'invalid','teno_csrf'=>hash_hmac('sha256',str_repeat('a',64),'test'));
-$front->submit();verify(strpos(Teno_Login_Frontend::$message,'نشست')!==false,'Missing nonce validation');
-$_POST['teno_nonce']='valid';$_POST['teno_csrf']='forged';$front->submit();verify(strpos(Teno_Login_Frontend::$message,'نشست')!==false,'Missing browser CSRF binding');
+$front->submit();verify(strpos(Teno_Login_Frontend::$message,'فرم منقضی')!==false,'Missing nonce validation');
+$_POST['teno_nonce']='valid';$_POST['teno_csrf']='forged';$front->submit();verify(strpos(Teno_Login_Frontend::$message,'فرم منقضی')!==false,'Missing browser CSRF binding');
 $_POST['teno_csrf']=hash_hmac('sha256',str_repeat('a',64),'test');$_POST['username']='unknown';$_POST['password']='bad';$_SERVER['REMOTE_ADDR']='127.0.0.1';
 for($i=0;$i<11;$i++)$front->submit();
 verify(strpos(Teno_Login_Frontend::$message,'15')!==false,'Password rate limit missing');

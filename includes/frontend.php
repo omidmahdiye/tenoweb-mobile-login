@@ -79,7 +79,7 @@ final class Teno_Login_Frontend {
     }
     public function reset_message($message,$key,$login,$user) {
         $url=add_query_arg(array('teno_key'=>$key,'teno_user'=>$login),Tenoweb_Mobile_Login::auth_url('reset'));
-        return "برای انتخاب رمز عبور جدید، پیوند زیر را باز کنید:\n\n".$url."\n\nاگر این درخواست از طرف شما نیست، این پیام را نادیده بگیرید.\n";
+        return "برای رمز عبور جدید، پیوند زیر را باز کنید:\n\n".$url."\n\nاگر این درخواست از طرف شما نیست، این پیام را نادیده بگیرید.\n";
     }
     private function send_reset($login) {
         add_filter('retrieve_password_message',array($this,'reset_message'),100,4);
@@ -91,7 +91,7 @@ final class Teno_Login_Frontend {
         $action=self::input('teno_action',true);
         if(!Tenoweb_Mobile_Login::password_enabled() || !in_array($action,array('password','forgot','reset','signup'),true)) { self::$message='این روش ورود غیرفعال است. از ورود پیامکی استفاده کنید.';return; }
         $nonce=self::input('teno_nonce',true);$csrf=self::input('teno_csrf',true);
-        if(!wp_verify_nonce($nonce,'teno_customer_auth') || !self::csrf() || !hash_equals(self::csrf(),$csrf)) {self::$message='نشست فرم منقضی شده است. صفحه را تازه‌سازی و دوباره تلاش کنید.';return;}
+        if(!wp_verify_nonce($nonce,'teno_customer_auth') || !self::csrf() || !hash_equals(self::csrf(),$csrf)) {self::$message='فرم منقضی شده است. صفحه را تازه‌سازی کنید.';return;}
         $ip=(string)($_SERVER['REMOTE_ADDR']??'');
         $lock='tenoweb_password_lock_'.hash('sha256',$ip);
         $old=get_option($lock);
@@ -108,11 +108,11 @@ final class Teno_Login_Frontend {
                 $lookup=get_user_by('login',$username);
                 if(!$lookup && is_email($username)) $lookup=get_user_by('email',$username);
                 if(!$this->budget('account:'.strtolower($username),20,900)) {self::$message='تعداد درخواست‌ها بیش از حد مجاز است. 15 دقیقه بعد دوباره تلاش کنید.';return;}
-                if(!self::customer($lookup)) {self::$message='نام کاربری یا رمز عبور صحیح نیست یا بررسی امنیتی کامل نشده است.';return;}
+                if(!self::customer($lookup)) {self::$message='ورود انجام نشد. اطلاعات حساب و بررسی امنیتی را بررسی کنید.';return;}
                 $errors=apply_filters('woocommerce_process_login_errors',new WP_Error(),$username,$password);
                 if(is_wp_error($errors) && $errors->has_errors()) {self::$message='بررسی امنیتی ورود انجام نشد. دوباره تلاش کنید.';return;}
                 $user=wp_signon(array('user_login'=>$username,'user_password'=>$password,'remember'=>!empty($_POST['rememberme'])),is_ssl());
-                if(is_wp_error($user)) {self::$message='نام کاربری یا رمز عبور صحیح نیست یا بررسی امنیتی کامل نشده است.';return;}
+                if(is_wp_error($user)) {self::$message='ورود انجام نشد. اطلاعات حساب و بررسی امنیتی را بررسی کنید.';return;}
                 $redirect=Tenoweb_Mobile_Login::destination(self::input('tenoweb_return')==='checkout');
             } elseif($action==='forgot') {
                 $login=trim(self::input('username',true));
@@ -120,13 +120,13 @@ final class Teno_Login_Frontend {
                 $user=get_user_by('login',$login);
                 if(!$user && is_email($login)) $user=get_user_by('email',$login);
                 if(self::customer($user)) $this->send_reset($user->user_login);
-                self::$success=true;self::$message='اگر حسابی با ایمیل معتبر پیدا شود، پیوند انتخاب رمز برای آن ارسال می‌شود. پوشه هرزنامه را هم بررسی کنید. حساب‌های بدون ایمیل می‌توانند با پیامک وارد شوند.';
+                self::$success=true;self::$message='اگر حساب ایمیل داشته باشد، لینک بازیابی ارسال می‌شود. پوشه هرزنامه را هم بررسی کنید.';
             } elseif($action==='reset') {
                 if(!$this->identity_lock('reset:'.strtolower(self::input('user_login',true)),$owned)) return;
                 $user=check_password_reset_key(self::input('key',true),self::input('user_login',true));
-                if(is_wp_error($user) || !self::customer($user)) {self::$message='پیوند معتبر نیست یا منقضی شده است. پیوند جدید درخواست کنید.';return;}
+                if(is_wp_error($user) || !self::customer($user)) {self::$message='لینک نامعتبر یا منقضی است. لینک جدید بگیرید.';return;}
                 $password=self::input('password',true);
-                if(strlen($password)>4096 || preg_match_all('/./us',$password,$characters)<12 || $password!==self::input('password_confirm',true)) {self::$message='رمز حداقل 12 نویسه باشد و تکرار آن یکسان باشد.';return;}
+                if(strlen($password)>4096 || preg_match_all('/./us',$password,$characters)<12 || $password!==self::input('password_confirm',true)) {self::$message='رمز باید حداقل 12 کاراکتر و با تکرار آن یکسان باشد.';return;}
                 $errors=new WP_Error();do_action('validate_password_reset',$errors,$user);
                 if($errors->has_errors()) {self::$message='رمز انتخاب‌شده با سیاست امنیتی سایت سازگار نیست.';return;}
                 reset_password($user,$password);
@@ -143,7 +143,7 @@ final class Teno_Login_Frontend {
                     $id=wp_insert_user(array('user_login'=>$name,'user_email'=>$email,'user_pass'=>wp_generate_password(32,true,true),'role'=>function_exists('WC') ? 'customer' : 'subscriber'));
                     if(!is_wp_error($id)) $this->send_reset($name);
                 }
-                self::$success=true;self::$message='اگر اطلاعات برای ثبت‌نام قابل استفاده باشد، پیوند انتخاب رمز به ایمیل شما ارسال می‌شود. ایمیل و پوشه هرزنامه را بررسی کنید.';
+                self::$success=true;self::$message='اگر ثبت‌نام با این اطلاعات ممکن باشد، لینک تعیین رمز ارسال می‌شود. ایمیل و پوشه هرزنامه را بررسی کنید.';
             }
         } finally {foreach($owned as $item) delete_option($item);}
         if($redirect) {wp_safe_redirect($redirect);exit;}
@@ -174,7 +174,7 @@ final class Teno_Login_Frontend {
     }
     public function shortcode() {
         $this->plugin->assets();
-        if(is_user_logged_in()) return '<div class="tenoweb-mobile tenoweb-account" dir="rtl"><p>شما وارد حساب شده‌اید.</p><a href="'.esc_url(wp_nonce_url(Tenoweb_Mobile_Login::auth_url('logout'),'teno_logout')).'">خروج از حساب</a></div>';
+        if(is_user_logged_in()) return '<div class="tenoweb-mobile tenoweb-account" dir="rtl"><p>وارد حساب شده‌اید.</p><a href="'.esc_url(wp_nonce_url(Tenoweb_Mobile_Login::auth_url('logout'),'teno_logout')).'">خروج از حساب</a></div>';
         ob_start();include dirname(__DIR__).'/templates/'.(self::mode()==='otp' ? 'form-login.php' : 'form-password.php');return ob_get_clean();
     }
 }

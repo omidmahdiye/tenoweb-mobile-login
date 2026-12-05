@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.3 — 2026-12-05
+
+- Simplify Persian login, signup, code verification and password recovery labels and messages.
+- Hide redundant descriptions and irrelevant recovery links while preserving account privacy and actionable errors.
+
 ## 1.6.2 — 2026-12-05
 
 - Replace promotional dashboard headings with concise task labels; remove redundant captions and sidebar copy.

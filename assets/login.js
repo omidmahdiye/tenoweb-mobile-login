@@ -73,7 +73,7 @@
             retry.disabled = !!busy || finished || bootWait > 0;
             retry.textContent = bootWait
                 ? `تلاش دوباره (${duration(bootWait)})`
-                : "تلاش دوباره برای اتصال";
+                : "تلاش دوباره";
             phone.readOnly = !!busy || finished;
             code.readOnly = !!busy || finished;
             form.setAttribute("aria-busy", String(!!busy));
@@ -89,7 +89,7 @@
             buttonLabel(
                 verifyButton,
                 finished
-                    ? "در حال ورود به حساب…"
+                    ? "در حال ورود…"
                     : busy === "verify"
                       ? "در حال بررسی کد…"
                       : verifyWait
@@ -109,11 +109,11 @@
             first.hidden = next !== "phone";
             second.hidden = next !== "code";
             title.textContent =
-                next === "phone" ? "ورود به حساب" : "کد تایید را وارد کنید";
+                next === "phone" ? "ورود یا ثبت‌نام" : "کد تایید را وارد کنید";
             description.textContent =
                 next === "phone"
-                    ? "با شماره موبایل وارد شوید یا حساب جدید بسازید."
-                    : "کد ارسال‌شده به شماره زیر را وارد کنید.";
+                    ? "با تایید شماره، حساب جدید ساخته می‌شود."
+                    : "کد به شماره زیر پیامک شد.";
             form.querySelectorAll(".tenoweb-steps li").forEach(
                 (item, index) => {
                     if (index === (next === "phone" ? 0 : 1))
@@ -139,7 +139,7 @@
                 !(Number(data.expires_in) > 0)
             )
                 throw new Error(
-                    "اطلاعات کد دریافت نشد. دوباره برای اتصال تلاش کنید.",
+                    "اطلاعات کد دریافت نشد. دوباره تلاش کنید.",
                 );
             length = count;
             code.maxLength = length;
@@ -228,7 +228,7 @@
                     result = JSON.parse(await response.text());
                 } catch (_) {
                     throw new Error(
-                        "سرور پاسخ نامعتبر داد. دوباره تلاش کنید یا از ورود با رمز عبور استفاده کنید.",
+                        "پاسخ سرور معتبر نیست. دوباره تلاش کنید.",
                     );
                 }
                 if (
@@ -238,7 +238,7 @@
                     typeof result.data !== "object"
                 )
                     throw new Error(
-                        "پاسخ سرور معتبر نیست. دوباره برای اتصال تلاش کنید.",
+                        "پاسخ سرور معتبر نیست. دوباره تلاش کنید.",
                     );
                 if (!result.success) {
                     const deadline =
@@ -298,13 +298,13 @@
                             "آدرس ورود معتبر نیست. صفحه را تازه‌سازی کنید.",
                         );
                     finished = true;
-                    announce("شماره تایید شد. در حال ورود به حساب…", "success");
+                    announce("شماره تایید شد. در حال ورود…", "success");
                     window.location.assign(destination.href);
                 }
             } catch (error) {
                 announce(
                     error.name === "AbortError"
-                        ? "پاسخ سرور طول کشید. دوباره برای اتصال تلاش کنید؛ اگر کد دریافت کرده‌اید آن را نگه دارید."
+                        ? "پاسخی دریافت نشد. دوباره تلاش کنید؛ کد دریافتی را نگه دارید."
                         : error instanceof TypeError
                           ? "اتصال برقرار نشد. اینترنت خود را بررسی و دوباره تلاش کنید."
                           : error.message ||

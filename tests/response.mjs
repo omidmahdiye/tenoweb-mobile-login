@@ -177,7 +177,7 @@ ui.code.handlers.input();
 await settle();
 assert.equal(ui.calls.length, 3, "Only one automatic verification");
 assert.equal(ui.code.value, "123456");
-assert.match(ui.status.textContent, /سرور پاسخ نامعتبر/);
+assert.match(ui.status.textContent, /پاسخ سرور معتبر نیست/);
 assert.doesNotMatch(ui.status.textContent, /<p>|JSON|Unexpected/);
 assert.equal(ui.retry.hidden, false, "Recovery available");
 ui.submit();
