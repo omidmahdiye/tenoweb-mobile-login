@@ -1,0 +1,48 @@
+=== Tenoweb Mobile Login for WooCommerce ===
+Tags: woocommerce, sms, sms-ir, persian
+Requires at least: 6.5
+Requires PHP: 7.4
+Stable tag: 1.1.0
+License: GPL-2.0-or-later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+SMS.ir one-time-code customer login with Persian UI and Iranian mobile-number normalization.
+
+== Description ==
+
+SMS.ir one-time-code customer login with Persian UI and Iranian mobile-number normalization. Requires WooCommerce and an SMS.ir account with an approved template and credit.
+
+The companion Tenoweb plugin is optional. Both share the SMS.ir API key stored in WordPress settings; TENOWEB_SMS_API_KEY in wp-config.php overrides it.
+
+== Installation ==
+
+1. Activate WooCommerce.
+2. Upload the installable plugin ZIP through Plugins > Add New.
+3. Configure the API key and approved SMS.ir template.
+4. Validate on staging before enabling on a live store.
+
+== External services ==
+
+SMS.ir (https://sms.ir/) receives phone numbers and template parameters to send SMS messages. The mobile plugin also queries account credit. No request is sent until configured. Consult SMS.ir for service terms and privacy practices.
+
+== Frequently Asked Questions ==
+
+= Does this support international phone numbers? =
+No. This version supports Iranian mobile numbers and Persian UI.
+
+= Does it support Checkout Blocks? =
+The OTP form and optional email setting support classic checkout only. Use My Account or password login with block checkout.
+
+== Upgrade Notice ==
+
+= 1.1.0 =
+Security and reliability update. Request a fresh OTP after upgrading. Existing accounts must have verified mobile metadata; billing phone alone no longer grants login.
+
+== Changelog ==
+
+= 1.1.0 =
+* Hardened request and settings validation, SMS transport and cleanup.
+* Added regression tests, CI, public documentation and reproducible release packaging.
+
+= 1.0.0 =
+* Initial version.

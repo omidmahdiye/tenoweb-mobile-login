@@ -1,0 +1,13 @@
+# Changelog
+
+## 1.1.0 — 2026-12-05
+
+- Store keyed OTP hashes, rotate on resend without resetting attempts, expire abandoned sessions and rate-limit session creation.
+- Match existing accounts only through verified mobile metadata and serialize verification by phone.
+- Preserve standard login until configured, provide password fallback, and declare classic-checkout scope.
+- Bound provider responses and disable credential-bearing redirects.
+- Add server-managed API key configuration, network-aware uninstall, regression tests, CI and installable ZIP builds.
+
+## 1.0.0
+
+- Original supplied release.

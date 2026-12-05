@@ -1,0 +1,7 @@
+.tenoweb-mobile { max-width: 32em; margin-inline: auto; }
+.tenoweb-mobile input,.tenoweb-mobile button { font-family: inherit; font-size: inherit; }
+.tenoweb-mobile [hidden] { display: none !important; }
+.tenoweb-mobile .tenoweb-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tenoweb-mobile .tenoweb-status { min-height: 1.5em; }
+.tenoweb-mobile button { margin-block: .25em; }
+.tenoweb-mobile input[name="code"] { letter-spacing: .25em; }

@@ -1,0 +1,16 @@
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const element=()=>({value:'',textContent:'',hidden:false,disabled:false,handlers:{},addEventListener(name,handler){this.handlers[name]=handler;}});
+const rows=Array.from({length:25},(_,i)=>({dataset:{event:i===0?'login':'sent'},textContent:i===0?'0912***89 ورود موفق':'0935***67',hidden:false}));
+const ids=Object.fromEntries(['tenoweb-otp-search','tenoweb-otp-event','tenoweb-otp-prev','tenoweb-otp-next','tenoweb-otp-log-count','tenoweb-otp-page'].map(id=>[id,element()]));
+const empty=element(),pagination=element();
+const document={getElementById:id=>ids[id]??null,querySelector:selector=>selector==='.tenoweb-otp-logs'?{querySelectorAll:()=>rows}:selector==='.tenoweb-otp-empty'?empty:pagination};
+vm.runInNewContext(readFileSync(new URL('../assets/admin.js',import.meta.url),'utf8'),{document});
+assert.equal(rows.filter(row=>!row.hidden).length,20);
+ids['tenoweb-otp-next'].handlers.click();assert.equal(rows.filter(row=>!row.hidden).length,5);
+ids['tenoweb-otp-search'].value='۰۹۱۲';ids['tenoweb-otp-search'].handlers.input();assert.equal(rows.filter(row=>!row.hidden).length,1);
+ids['tenoweb-otp-event'].value='sent';ids['tenoweb-otp-event'].handlers.change();assert.equal(rows.filter(row=>!row.hidden).length,0);assert.equal(empty.hidden,false);
+ids['tenoweb-otp-search'].value='۰۹۳۵';ids['tenoweb-otp-search'].handlers.input();assert.equal(rows.filter(row=>!row.hidden).length,20);assert.equal(pagination.hidden,false);
+ids['tenoweb-otp-search'].value='01234';ids['tenoweb-otp-search'].handlers.input();assert.equal(rows.filter(row=>!row.hidden).length,0);
+console.log('Log pagination, masked phone search, event filter, empty state and OTP privacy passed.');
