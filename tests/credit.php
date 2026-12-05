@@ -19,6 +19,6 @@ $plugin=new Tenoweb_Mobile_Login();
 foreach(array('1969.53'=>'1969','1969.99'=>'1969','0.99'=>'0','2000'=>'2000') as $input=>$expected) if(Tenoweb_Mobile_Login::format_credit($input)!==$expected) throw new RuntimeException('Credit flooring failed');
 $bar=new class {public $nodes=array();public function add_node($node){$this->nodes[]=$node;}};
 $plugin->toolbar_credit($bar);ob_start();$plugin->credit();$html=ob_get_clean();
-if($bar->nodes[0]['title']!=='Teno Login: 1969' || strpos($html,'شارژ پنل: 1969')===false || strpos($html,'1969.53')!==false || $calls!==1) throw new RuntimeException('Toolbar/widget shared credit failed');
+if($bar->nodes[0]['title']!=='ورود پیامکی تنو: 1969' || strpos($html,'شارژ پنل: 1969')===false || strpos($html,'1969.53')!==false || $calls!==1) throw new RuntimeException('Toolbar/widget shared credit failed');
 $allowed=false;$plugin->toolbar_credit($bar);if(count($bar->nodes)!==1) throw new RuntimeException('Credit permission failed');
 echo "Whole-number display, toolbar link, shared cache and permission checks passed.\n";

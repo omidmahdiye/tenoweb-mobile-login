@@ -56,7 +56,7 @@
             ) >= 4.5;
         document.querySelector("[data-contrast]").textContent = ok
             ? "کنتراست متن‌ها مناسب است."
-            : "کنتراست برخی رنگ‌ها کم است. رنگ متن یا دکمه را تیره‌تر انتخاب کنید.";
+            : "کنتراست برخی رنگ‌ها کم است. تفاوت رنگ متن و پس‌زمینه را بیشتر کنید.";
     }
     form.querySelectorAll("[data-appearance]").forEach((input) =>
         input.addEventListener("input", () => {
@@ -69,6 +69,7 @@
             const theme = tenoAppearance.presets[button.dataset.theme];
             for (const key of ["accent", "ink", "muted", "surface", "border"])
                 field("color_" + key).value = theme[key];
+            if (theme.radius) field("form_radius").value = theme.radius;
             field("appearance_theme").value = button.dataset.theme;
             update();
             field("appearance_theme").dispatchEvent(

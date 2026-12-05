@@ -3,6 +3,8 @@ defined('ABSPATH') || exit;
 final class Teno_Login_Appearance {
     public static function presets() {
         return array(
+            'teno-light'=>array('label'=>'تنو روشن','accent'=>'#3454d8','ink'=>'#202126','muted'=>'#686a76','surface'=>'#ffffff','border'=>'#e4e5eb','radius'=>24),
+            'teno-dark'=>array('label'=>'تنو تیره','accent'=>'#7563ed','ink'=>'#f0f1f5','muted'=>'#b0b3c2','surface'=>'#1e2027','border'=>'#3a3d49','radius'=>24),
             'blue'=>array('label'=>'آبی روشن','accent'=>'#315ae8','ink'=>'#152c4b','muted'=>'#61718a','surface'=>'#ffffff','border'=>'#dce4ef'),
             'jade'=>array('label'=>'سبز یشمی','accent'=>'#087f5b','ink'=>'#163c32','muted'=>'#526f65','surface'=>'#ffffff','border'=>'#cee1d9'),
             'graphite'=>array('label'=>'خاکستری مینیمال','accent'=>'#334155','ink'=>'#1e293b','muted'=>'#64748b','surface'=>'#ffffff','border'=>'#d8dee8'),
@@ -30,6 +32,11 @@ final class Teno_Login_Appearance {
     public static function style() {
         $s=self::clean(get_option(Tenoweb_Mobile_Login::OPTION,array()));$css='';
         foreach(array('accent','ink','muted','surface','border') as $key) $css.='--tenoweb-login-'.$key.':'.$s['color_'.$key].';';
+        $rgb=sscanf($s['color_surface'],'#%02x%02x%02x');
+        $dark=(0.2126*$rgb[0]+0.7152*$rgb[1]+0.0722*$rgb[2])<128;
+        $css.='--tenoweb-login-scheme:'.($dark ? 'dark' : 'light').';--tenoweb-login-page:'.($dark ? '#121318' : '#f6f7fb').';';
+        $css.='--tenoweb-login-link:'.($dark ? 'color-mix(in srgb, '.$s['color_accent'].' 65%, white)' : $s['color_accent']).';';
+        $css.='--tenoweb-login-error:'.($dark ? '#ff9baa' : '#b42336').';';
         $css.='--tenoweb-login-radius:'.$s['form_radius'].'px;--tenoweb-login-width:'.$s['form_width'].'px;';
         $css.='--tenoweb-login-font:'.($s['form_font']==='system' ? 'Tahoma,Arial,sans-serif' : 'TenowebLogin,Tahoma,sans-serif').';';
         $css.='--tenoweb-login-shadow:'.($s['form_shadow'] ? '0 12px 40px rgb(21 44 75 / 5%)' : 'none').';';
@@ -48,6 +55,6 @@ final class Teno_Login_Appearance {
         foreach(array('form_radius'=>array('گردی گوشه‌ها (px)',0,28),'form_width'=>array('حداکثر عرض (px)',320,560)) as $key=>$field) echo '<div class="tw-field"><label for="tw-'.$key.'">'.$field[0].'</label><input id="tw-'.$key.'" data-appearance="'.$key.'" name="tenoweb_mobile_settings['.$key.']" type="number" lang="en" min="'.$field[1].'" max="'.$field[2].'" value="'.(int)$s[$key].'" required></div>';
         echo '<div class="tw-field"><label for="tw-font">قلم فرم</label><select id="tw-font" data-appearance="form_font" name="tenoweb_mobile_settings[form_font]"><option value="vazirmatn" '.selected($s['form_font'],'vazirmatn',false).'>وزیرمتن (محلی)</option><option value="system" '.selected($s['form_font'],'system',false).'>قلم سیستم</option></select></div><div class="tw-field"><label for="tw-shadow">سایه فرم</label><select id="tw-shadow" data-appearance="form_shadow" name="tenoweb_mobile_settings[form_shadow]"><option value="1" '.selected($s['form_shadow'],1,false).'>سایه ملایم</option><option value="0" '.selected($s['form_shadow'],0,false).'>بدون سایه</option></select></div></div>';
         echo '<div class="tw-field"><label>نشان سایت</label><input type="hidden" name="tenoweb_mobile_settings[logo_id]" value="'.(int)$s['logo_id'].'"><div class="tw-actions"><button type="button" class="tw-button tw-button--secondary" data-select-logo>انتخاب تصویر</button><button type="button" class="tw-button tw-button--quiet" data-remove-logo>حذف نشان</button></div><p class="tw-help">تصویر از کتابخانه رسانه همین سایت انتخاب می‌شود. بدون تصویر، نماد پیش‌فرض نمایش داده می‌شود.</p></div><p class="tw-help" data-contrast role="status"></p></div>';
-        echo '<aside class="tw-surface"><p class="tw-help">پیش‌نمایش زنده؛ هیچ پیامکی ارسال نمی‌شود.</p><div class="tw-login-preview" data-login-preview dir="rtl"><div data-preview-logo>'.self::logo().'</div><h3>ورود به حساب</h3><p>با شماره موبایل وارد شوید یا حساب جدید بسازید.</p><strong>شماره موبایل</strong><div class="tw-preview-input" dir="ltr">09123456789</div><span class="tw-preview-action">دریافت کد تایید</span><p>ورود با رمز عبور</p></div><p class="tw-help">رنگ‌ها، قلم و نشان در فرم رمز، بازیابی و ثبت‌نام هم استفاده می‌شوند. عرض در موبایل به فضای موجود محدود می‌شود.</p></aside></div></section>';
+        echo '<aside class="tw-surface"><p class="tw-help">پیش‌نمایش زنده؛ هیچ پیامکی ارسال نمی‌شود.</p><div class="tw-login-preview" data-login-preview dir="rtl"><div data-preview-logo>'.self::logo().'</div><h3>ورود یا ثبت‌نام</h3><p>با تایید شماره، حساب جدید ساخته می‌شود.</p><strong>شماره موبایل</strong><div class="tw-preview-input" dir="ltr">09123456789</div><span class="tw-preview-action">دریافت کد تایید</span><p>ورود با رمز عبور</p></div><p class="tw-help">رنگ‌ها، قلم و نشان در فرم رمز، بازیابی و ثبت‌نام هم استفاده می‌شوند. عرض در موبایل به فضای موجود محدود می‌شود.</p></aside></div></section>';
     }
 }

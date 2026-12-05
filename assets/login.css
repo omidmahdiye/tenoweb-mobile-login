@@ -548,3 +548,21 @@ form.tenoweb-mobile input:focus {
     box-shadow: 0 0 0 3px
         color-mix(in srgb, var(--tenoweb-login-accent) 15%, transparent);
 }
+/* Teno light/dark presets share the same readable, mobile-first form structure. */
+form.tenoweb-mobile {color-scheme:var(--tenoweb-login-scheme,light);padding:36px;border-color:var(--tenoweb-login-border);box-shadow:var(--tenoweb-login-shadow,0 12px 48px #1118270a)}
+form.tenoweb-mobile .tenoweb-login-title {font-size:28px;line-height:1.55;font-weight:800;letter-spacing:-.7px}
+form.tenoweb-mobile .tenoweb-login-description {font-size:13px;line-height:1.9}
+form.tenoweb-mobile input:not([type=checkbox]):not([type=hidden]) {background:color-mix(in srgb,var(--tenoweb-login-surface) 96%,var(--tenoweb-login-ink));border-color:var(--tenoweb-login-border);border-radius:12px;min-height:54px}
+form.tenoweb-mobile input:disabled {background:color-mix(in srgb,var(--tenoweb-login-surface) 90%,var(--tenoweb-login-ink))}
+form.tenoweb-mobile .tenoweb-primary {border-radius:12px;min-height:52px;font-weight:650;box-shadow:0 4px 12px color-mix(in srgb,var(--tenoweb-login-accent) 15%,transparent)}
+form.tenoweb-mobile .tenoweb-primary:hover:not(:disabled) {filter:brightness(1.08);background:var(--tenoweb-login-accent)}
+form.tenoweb-mobile :is(a,.tenoweb-edit,.tenoweb-resend,.tenoweb-retry) {color:var(--tenoweb-login-link,var(--tenoweb-login-accent))}
+form.tenoweb-mobile .tenoweb-edit:hover,form.tenoweb-mobile .tenoweb-resend:hover {background:color-mix(in srgb,var(--tenoweb-login-accent) 12%,var(--tenoweb-login-surface))}
+form.tenoweb-mobile .tenoweb-recipient {background:color-mix(in srgb,var(--tenoweb-login-surface) 94%,var(--tenoweb-login-ink));border-color:var(--tenoweb-login-border);border-radius:12px}
+form.tenoweb-mobile .tenoweb-status {background:color-mix(in srgb,var(--tenoweb-login-accent) 10%,var(--tenoweb-login-surface));border-color:var(--tenoweb-login-border);color:var(--tenoweb-login-ink)}
+form.tenoweb-mobile .tenoweb-status[data-type=error],form.tenoweb-mobile .tenoweb-no-script {background:color-mix(in srgb,var(--tenoweb-login-error) 8%,var(--tenoweb-login-surface));color:var(--tenoweb-login-error);border-color:var(--tenoweb-login-border)}
+form.tenoweb-mobile .tenoweb-status[data-type=success] {background:color-mix(in srgb,#0b9870 9%,var(--tenoweb-login-surface));color:var(--tenoweb-login-ink);border-color:var(--tenoweb-login-border)}
+form.tenoweb-mobile .tenoweb-steps li[aria-current=step] {color:var(--tenoweb-login-link,var(--tenoweb-login-accent))}
+.teno-auth-page {background:var(--tenoweb-login-page,#f6f7fb);color:var(--tenoweb-login-ink,#202126);color-scheme:var(--tenoweb-login-scheme,light)}
+.teno-auth-page .teno-auth-home {color:inherit;text-decoration:none;font-size:15px}
+@media(max-width:600px){form.tenoweb-mobile{padding:26px 22px}form.tenoweb-mobile .tenoweb-login-title{font-size:26px}}

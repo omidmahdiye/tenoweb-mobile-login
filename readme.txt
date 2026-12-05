@@ -1,8 +1,8 @@
-=== Teno SMS Login/Signup ===
+=== ورود پیامکی تنو ===
 Tags: woocommerce, sms, sms-ir, persian
 Requires at least: 6.5
 Requires PHP: 7.4
-Stable tag: 1.6.3
+Stable tag: 1.7.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,7 +19,7 @@ The companion Tenoweb plugin is optional. Both share the SMS.ir API key stored i
 1. Install on WordPress; WooCommerce is optional.
 2. Upload the installable plugin ZIP through Plugins > Add New.
 3. Configure the API key and approved SMS.ir template.
-4. Open Teno SMS Login/Signup > ورود و ثبت‌نام to configure password login/signup and an optional page containing [teno_sms_login].
+4. Open ورود پیامکی تنو > ورود و ثبت‌نام to configure password login/signup and an optional page containing [teno_sms_login].
 5. Use the dashboard login-page link; standalone sites have a built-in page. Validate on staging before enabling on a live site.
 
 == External services ==
@@ -39,7 +39,23 @@ The OTP form and optional email setting support classic checkout only. Use My Ac
 = 1.1.0 =
 Security and reliability update. Request a fresh OTP after upgrading. Existing accounts must have verified mobile metadata; billing phone alone no longer grants login.
 
+== Screenshots ==
+
+1. تنظیمات ورود و اتصال پیامکی
+2. راه‌اندازی و انتخاب ظاهر فرم
+3. ورود و ثبت‌نام با موبایل
+4. ورود با رمز عبور
+5. ثبت‌نام با ایمیل
+6. بازیابی رمز عبور
+7. فرم تنو تیره
+8. پنل در حالت تیره
+
 == Changelog ==
+
+= 1.7.0 =
+* Persian plugin name, refreshed admin interface with light/dark/system display modes, and local plugin banners, icons and screenshots.
+* Add Teno light and dark form presets.
+
 
 = 1.6.3 =
 * Shorten Persian login, signup and password recovery copy and remove redundant instructions.

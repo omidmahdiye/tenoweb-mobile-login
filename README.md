@@ -1,10 +1,10 @@
 [![Tenoweb](assets/brand/tenoweb-horizontal-brand-on-light.svg)](https://tenoweb.com/)
 
-# Teno SMS Login/Signup
+# ورود پیامکی تنو
 
 SMS.ir one-time-code customer login with Persian UI and Iranian mobile-number normalization.
 
-Version **1.6.3** · GPL-2.0-or-later · PHP 7.4+ · WordPress 6.5+ · WooCommerce optional.
+Version **1.7.0** · GPL-2.0-or-later · PHP 7.4+ · WordPress 6.5+ · WooCommerce optional.
 
 ## Install
 
@@ -28,7 +28,7 @@ Build locally with `python scripts/build.py`; upload the generated ZIP from `dis
 
 ## Configuration and migration
 
-Open **Teno SMS Login/Signup** in the WordPress admin. Set an approved SMS.ir template ID and its parameter name (default `CODE`). Configure rate limits and logging for your traffic. The SMS form needs the API key and an approved template. Password settings are independent of SMS credentials.
+Open **ورود پیامکی تنو** in the WordPress admin. Set an approved SMS.ir template ID and its parameter name (default `CODE`). Configure rate limits and logging for your traffic. The SMS form needs the API key and an approved template. Password settings are independent of SMS credentials.
 
 The plugin replaces **My Account and classic checkout** login templates. Checkout Blocks do not render this OTP form; block checkout compatibility is explicitly marked false. The password-login link is shown only when enabled. The optional email requirement setting affects classic checkout only. New OTP customers have no email address, so email-dependent extensions need separate validation.
 
@@ -118,7 +118,7 @@ Older updaters cleared their metadata cache after WordPress checked plugins. If 
 
 ## Authentication settings and standalone use
 
-Open **Teno SMS Login/Signup → ورود و ثبت‌نام**:
+Open **ورود پیامکی تنو → ورود و ثبت‌نام**:
 
 - **ورود و بازیابی با رمز عبور** controls customer/subscriber password authentication and password recovery. It defaults to enabled to preserve existing installations. Turning it off hides the forms and rejects password authentication and reset requests server-side, including standard WordPress/WooCommerce customer login. Existing sessions are not revoked. Administrative/editorial accounts retain their normal WordPress login; this customer form never authenticates privileged accounts.
 - **ثبت‌نام با ایمیل و رمز عبور** is off by default and requires password login. The user supplies a username and email, receives a WordPress reset link, then chooses a password of at least 12 characters. New accounts use the `subscriber` role without WooCommerce or `customer` with it, never the site's configurable default role. Turning it off rejects standard registration hooks as well as this signup form; SMS signup remains available.
@@ -143,3 +143,29 @@ Use **خروجی / ورود تنظیمات** to download a JSON file or import o
 ## Login appearance
 
 Open **ظاهر فرم** in settings or in the wizard. Choose Blue, Jade, Graphite or Plum, then optionally customize accent/text/help/background/border colors, maximum width (320–560 px), corner radius (0–28 px), local Vazirmatn/system font, shadow and a logo from the media library. Presets update the color palette while preserving layout/logo choices. The preview updates without sending SMS and reports insufficient text/button contrast. Save to apply the appearance consistently to SMS, password, signup and recovery screens. Forms shrink to the available mobile width. Theme settings contain no arbitrary CSS or scripts; appearance variables are applied inline, so custom stylesheet overrides may need higher priority. Logos and selected login pages are site-specific and intentionally excluded from portable exports.
+
+## Screenshots
+
+Captured in Persian WordPress (`fa_IR`, RTL) using local demonstration settings.
+
+![تنظیمات ورود و اتصال پیامکی](assets/media/screenshot-1.png)
+
+![راه‌اندازی و انتخاب ظاهر فرم](assets/media/screenshot-2.png)
+
+![ورود و ثبت‌نام با موبایل](assets/media/screenshot-3.png)
+
+![ورود با رمز عبور](assets/media/screenshot-4.png)
+
+![ثبت‌نام با ایمیل](assets/media/screenshot-5.png)
+
+![بازیابی رمز عبور](assets/media/screenshot-6.png)
+
+![فرم تنو تیره](assets/media/screenshot-7.png)
+
+![پنل تیره](assets/media/screenshot-8.png)
+
+## Display modes
+
+Use روشن / تیره / سیستم in the panel header. The browser remembers this display preference across both Teno panels; it does not change website settings.
+
+In ظاهر فرم (also available during setup), choose تنو روشن or تنو تیره and save. This applies to OTP, password login, signup and recovery; existing appearance settings remain unchanged until saved.

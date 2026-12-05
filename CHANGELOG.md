@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0 — 2026-12-05
+
+- Use Persian plugin names throughout menus, toolbar, dashboards and plugin information.
+- Redesign admin surfaces, navigation, controls and typography; add persistent light/dark/system display preference.
+- Bundle branded icons, standard and high-resolution banners, and real Persian WordPress screenshots; keep images local and plugin details available during update-service outages.
+- Add Teno light and dark form presets with matching standalone page colors and appearance preview.
+- Validate RTL interface in Persian WordPress and WooCommerce at desktop, tablet and phone sizes.
+
 ## 1.6.3 — 2026-12-05
 
 - Simplify Persian login, signup, code verification and password recovery labels and messages.

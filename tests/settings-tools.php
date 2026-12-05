@@ -37,3 +37,14 @@ try{$handler->handle();throw new LogicException('Unauthorized tools request acce
 $allowed=true;
 try{$handler->handle();throw new LogicException('Missing nonce accepted');}catch(RuntimeException $e){must($e->getMessage()==='nonce','Nonce not checked before mutation/export');}
 echo "Settings tools require capability and nonce before processing.\n";
+
+foreach(array('teno-light','teno-dark') as $theme) {
+    $preset=Teno_Login_Appearance::presets()[$theme];
+    $settings=array_merge($config,array('appearance_theme'=>$theme));
+    foreach(array('accent','ink','muted','surface','border') as $key)$settings['color_'.$key]=$preset[$key];
+    $doc=array('schema'=>1,'plugin'=>$class::PAGE,'settings'=>$class::portable($settings));
+    must($class::validate($doc)['appearance_theme']===$theme,'Theme export/import rejected');
+    $options[Tenoweb_Mobile_Login::OPTION]=$settings;
+    must(strpos(Teno_Login_Appearance::style(),'--tenoweb-login-scheme:'.($theme==='teno-dark'?'dark':'light'))!==false,'Theme color scheme not applied');
+}
+echo "Light/dark preset import and frontend color scheme passed.\n";
