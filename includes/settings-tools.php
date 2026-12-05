@@ -44,7 +44,9 @@ final class Teno_Login_Tools {
             foreach($s as $key=>$value) {
                 if(!in_array($key,$allowed,true) || !is_scalar($value)) throw new InvalidArgumentException('فایل دارای تنظیم ناشناخته یا غیرقابل انتقال است.');
                 if(isset($bounds[$key]) && (!is_int($value) || $value<$bounds[$key][0] || $value>$bounds[$key][1])) throw new InvalidArgumentException('مقدار عددی خارج از محدوده است: '.$key);
-                if(in_array($key,array('logging','remove_email','password_login','password_signup','form_shadow'),true) && !in_array($value,array(0,1),true)) throw new InvalidArgumentException('گزینه روشن/خاموش نامعتبر است.');
+                if(in_array($key,array_merge(array('logging','remove_email','password_login','password_signup','form_shadow'),Teno_Login_Flow::booleans()),true) && !in_array($value,array(0,1),true)) throw new InvalidArgumentException('گزینه روشن/خاموش نامعتبر است.');
+                if(isset(Teno_Login_Flow::enums()[$key]) && !in_array($value,Teno_Login_Flow::enums()[$key],true)) throw new InvalidArgumentException('گزینه ثبت‌نام معتبر نیست.');
+                if($key==='generated_email_pattern' && !Teno_Login_Flow::valid_pattern($value)) throw new InvalidArgumentException('الگوی ایمیل معتبر نیست.');
                 if(strpos($key,'color_')===0 && (!is_string($value) || !preg_match('/^#[a-f0-9]{6}$/iD',$value))) throw new InvalidArgumentException('رنگ نامعتبر است.');
                 if($key==='parameter' && (!is_string($value) || !preg_match('/^[a-zA-Z0-9_]{1,64}$/D',$value))) throw new InvalidArgumentException('پارامتر قالب معتبر نیست.');
                 if($key==='form_font' && !in_array($value,array('vazirmatn','system'),true)) throw new InvalidArgumentException('قلم معتبر نیست.');
@@ -102,6 +104,7 @@ final class Teno_Login_Tools {
             try {$incoming=self::validate(json_decode($raw,true,32));}catch(InvalidArgumentException $error){$this->notice($error->getMessage(),true);}
             $current=$this->plugin->settings();
             if(self::KIND==='mobile' && !array_replace($current,$incoming)['password_login'] && !empty(array_replace($current,$incoming)['password_signup'])) $this->notice('ثبت‌نام ایمیلی به فعال بودن ورود با رمز نیاز دارد.',true);
+            if(self::KIND==='mobile' && ($flow_error=Teno_Login_Flow::validate(array_replace($current,$incoming)))) $this->notice($flow_error,true);
             if(self::KIND==='order') {
                 $effective=array_replace($current,$incoming);
                 foreach($effective['rules']??array() as $rules) if(!empty($rules['admin']['enabled']) && !Tenoweb_Order_SMS::phones($effective['admins']??'')) $this->notice('قانون فعال تیم فروش به شماره دریافت‌کننده نیاز دارد.',true);

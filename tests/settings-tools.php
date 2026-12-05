@@ -22,7 +22,7 @@ $document=array('schema'=>1,'plugin'=>$class::PAGE,'settings'=>$export);
 must($class::validate($document)===$export,'Valid export rejected');
 $invalid=array(null,array(),array_replace($document,array('schema'=>2)),array_replace($document,array('plugin'=>'other-plugin')));
 foreach(array('api_key'=>'injected','login_page'=>99,'unexpected'=>'x') as $key=>$value){$bad=$document;$bad['settings'][$key]=$value;$invalid[]=$bad;}
-foreach(array('digits'=>9,'resend'=>'60','color_accent'=>'url(javascript:bad)','form_font'=>'bad','appearance_theme'=>'unknown','parameter'=>'<script>') as $key=>$value){$bad=$document;$bad['settings'][$key]=$value;$invalid[]=$bad;}
+foreach(array('digits'=>9,'resend'=>'60','color_accent'=>'url(javascript:bad)','form_font'=>'bad','appearance_theme'=>'unknown','parameter'=>'<script>','signup_name'=>'bad','mobile_password'=>'bad','mobile_login'=>2,'generated_email_pattern'=>'{unknown}@example.test') as $key=>$value){$bad=$document;$bad['settings'][$key]=$value;$invalid[]=$bad;}
 foreach($invalid as $bad){$rejected=false;try{$class::validate($bad);}catch(InvalidArgumentException $e){$rejected=true;}must($rejected,'Unsafe import accepted');}
 $before=$options;$class::validate($document);must($before===$options,'Validation mutated settings');
 $class::activate();must(get_option($class::SLUG.'_setup')==='pending','Fresh activation not pending');

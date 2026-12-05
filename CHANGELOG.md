@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.8.0 — 2026-12-05
+
+- Unify mobile/email entry: SMS verification for mobile, password login for existing emails, and configurable signup for new users.
+- Add admin and wizard controls for login/signup methods, name collection, mobile password requirements, email confirmation, recovery, remembered sessions and automatic OTP submission.
+- Add opt-in generated emails for new mobile accounts with configurable tokens, collision isolation and placeholder mail/recovery protection.
+- Redesign compact light/dark forms with clearer Persian labels, accessible password visibility, action feedback and reduced-motion support.
+- Improve compact admin readability and refresh bundled screenshots. Include new flow settings in validated JSON export/import.
+- Validate authentication and configuration on Persian WordPress, including WooCommerce and standalone flows, replay protection and server-side policy enforcement.
+
 ## 1.7.0 — 2026-12-05
 
 - Use Persian plugin names throughout menus, toolbar, dashboards and plugin information.

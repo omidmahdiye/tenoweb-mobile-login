@@ -3,8 +3,8 @@ defined('ABSPATH') || exit;
 final class Teno_Login_Appearance {
     public static function presets() {
         return array(
-            'teno-light'=>array('label'=>'تنو روشن','accent'=>'#3454d8','ink'=>'#202126','muted'=>'#686a76','surface'=>'#ffffff','border'=>'#e4e5eb','radius'=>24),
-            'teno-dark'=>array('label'=>'تنو تیره','accent'=>'#7563ed','ink'=>'#f0f1f5','muted'=>'#b0b3c2','surface'=>'#1e2027','border'=>'#3a3d49','radius'=>24),
+            'teno-light'=>array('label'=>'تنو روشن','accent'=>'#006fdd','ink'=>'#171719','muted'=>'#65656f','surface'=>'#ffffff','border'=>'#dedee5','radius'=>16),
+            'teno-dark'=>array('label'=>'تنو تیره','accent'=>'#086bdb','ink'=>'#f7f7f8','muted'=>'#b0b0bb','surface'=>'#161618','border'=>'#36363b','radius'=>16),
             'blue'=>array('label'=>'آبی روشن','accent'=>'#315ae8','ink'=>'#152c4b','muted'=>'#61718a','surface'=>'#ffffff','border'=>'#dce4ef'),
             'jade'=>array('label'=>'سبز یشمی','accent'=>'#087f5b','ink'=>'#163c32','muted'=>'#526f65','surface'=>'#ffffff','border'=>'#cee1d9'),
             'graphite'=>array('label'=>'خاکستری مینیمال','accent'=>'#334155','ink'=>'#1e293b','muted'=>'#64748b','surface'=>'#ffffff','border'=>'#d8dee8'),
@@ -34,7 +34,7 @@ final class Teno_Login_Appearance {
         foreach(array('accent','ink','muted','surface','border') as $key) $css.='--tenoweb-login-'.$key.':'.$s['color_'.$key].';';
         $rgb=sscanf($s['color_surface'],'#%02x%02x%02x');
         $dark=(0.2126*$rgb[0]+0.7152*$rgb[1]+0.0722*$rgb[2])<128;
-        $css.='--tenoweb-login-scheme:'.($dark ? 'dark' : 'light').';--tenoweb-login-page:'.($dark ? '#121318' : '#f6f7fb').';';
+        $css.='--tenoweb-login-scheme:'.($dark ? 'dark' : 'light').';--tenoweb-login-page:'.($dark ? '#0b0b0d' : '#fafafa').';';
         $css.='--tenoweb-login-link:'.($dark ? 'color-mix(in srgb, '.$s['color_accent'].' 65%, white)' : $s['color_accent']).';';
         $css.='--tenoweb-login-error:'.($dark ? '#ff9baa' : '#b42336').';';
         $css.='--tenoweb-login-radius:'.$s['form_radius'].'px;--tenoweb-login-width:'.$s['form_width'].'px;';

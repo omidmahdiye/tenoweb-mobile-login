@@ -4,11 +4,11 @@
 
 SMS.ir one-time-code customer login with Persian UI and Iranian mobile-number normalization.
 
-Version **1.7.0** · GPL-2.0-or-later · PHP 7.4+ · WordPress 6.5+ · WooCommerce optional.
+Version **1.8.0** · GPL-2.0-or-later · PHP 7.4+ · WordPress 6.5+ · WooCommerce optional.
 
 ## Install
 
-The customer form uses a responsive Persian RTL layout with English digits, a single SMS-autofill code field, clear validation, expiry/resend countdowns and connection recovery. Verification submits automatically when the code is complete; the explicit submit button also supports retry. Password login is configurable. Classic-checkout logins return to checkout; My Account logins return to My Account unless the existing redirect filter overrides the destination.
+The customer form uses a responsive Persian RTL layout with English digits, a single SMS-autofill code field, clear validation, expiry/resend countdowns and connection recovery. Automatic verification is configurable; the explicit submit button supports manual verification and retry. Password login is configurable. Classic-checkout logins return to checkout; My Account logins return to My Account unless the existing redirect filter overrides the destination.
 
 Styles are scoped to `form.tenoweb-mobile`. The bundled font is served locally. To match a store's brand, add CSS such as:
 
@@ -30,13 +30,19 @@ Build locally with `python scripts/build.py`; upload the generated ZIP from `dis
 
 Open **ورود پیامکی تنو** in the WordPress admin. Set an approved SMS.ir template ID and its parameter name (default `CODE`). Configure rate limits and logging for your traffic. The SMS form needs the API key and an approved template. Password settings are independent of SMS credentials.
 
-The plugin replaces **My Account and classic checkout** login templates. Checkout Blocks do not render this OTP form; block checkout compatibility is explicitly marked false. The password-login link is shown only when enabled. The optional email requirement setting affects classic checkout only. New OTP customers have no email address, so email-dependent extensions need separate validation.
+The plugin replaces **My Account and classic checkout** login templates. Checkout Blocks do not render this OTP form; block checkout compatibility is explicitly marked false. The unified entry offers email/password authentication only when enabled. The optional email requirement setting affects classic checkout only. New mobile accounts can optionally receive a marked placeholder address using patterns such as `{mobile}@{domain}`. Placeholders cannot receive WordPress email or password-reset links while this plugin is active. Real email addresses can be added later. Existing customers are not backfilled.
 
 Version 1.1.0 resolves existing accounts only through `tenoweb_verified_mobile`. It never authenticates an account from editable `billing_phone` data. Accounts successfully verified by version 1.0.0 already have this metadata. Other existing customers must use password login; an administrator may link a phone only after independently verifying ownership and checking for duplicate links. No bulk migration from billing details is performed. OTP login is restricted to non-privileged customer/subscriber accounts.
 
 Upgrading invalidates pending plaintext OTPs from 1.0.0: request a fresh code. Codes rotate on resend, while the original ten-minute expiry and attempt count are retained. Only an HMAC hash is stored. Sessions expire after 24 hours; new sessions are limited to 100 per direct client IP per hour. Up to 20 active numbers are retained per session. Successful login consumes the session before authentication hooks.
 
 `tenoweb_mobile_login_redirect` filters the successful login destination; WordPress validates the URL and falls back to the configured account/login page. Verified phone metadata, WordPress users and authentication sessions are preserved on uninstall; administrators should remove customer personal data through their account/privacy workflows.
+
+## Authentication policies
+
+The login/signup settings and setup wizard expose mobile/email method switches, separate signup switches, required/optional/hidden names, optional/required/disabled mobile passwords, email confirmation, recovery, remembered sessions and OTP auto-submit. Disabling customer passwords also disables mobile password collection. At least one login method must remain enabled. Email confirmation defaults to enabled; previously pending accounts must still confirm even if the setting changes.
+
+Generated emails default to off. Patterns support `{mobile}`, `{domain}` and `{random}`; at least mobile or random must occur before `@`. The domain token follows the destination site when settings are imported. Collisions receive a unique suffix and never link accounts. Settings transfer includes these policies, without user data or API keys.
 
 ## Credentials and privacy
 

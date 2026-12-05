@@ -341,7 +341,7 @@
         const digits = document.getElementById("tenoweb-digits");
         digits?.addEventListener("change", () => {
             const preview = app.querySelector("[data-code-preview]");
-            preview.replaceChildren(
+            preview?.replaceChildren(
                 ...Array.from({ length: Number(digits.value) }, () => {
                     const cell = document.createElement("span");
                     cell.textContent = "•";
@@ -351,8 +351,8 @@
         });
         const resend = document.getElementById("tenoweb-resend");
         resend?.addEventListener("input", () => {
-            app.querySelector("[data-resend-preview]").textContent =
-                resend.value;
+            const preview=app.querySelector("[data-resend-preview]");
+            if(preview) preview.textContent = resend.value;
         });
         app.querySelector("[data-expand-rules]")?.addEventListener(
             "click",

@@ -31,7 +31,7 @@ foreach(array('settings','logs') as $tab) {
     if(strpos($html,'tw-brand-logo')===false) throw new RuntimeException('Tenoweb brand missing from settings UI');
     if(preg_match('/class="[^"]*\b(wrap|widefat|button-primary|description)\b/',$html)) throw new RuntimeException('WordPress presentation class leaked');
     if($tab==='settings') {
-        foreach(array_keys(Tenoweb_Mobile_Login::defaults()) as $key) if(substr_count($html,'name="tenoweb_mobile_settings['.$key.']"')!==1) throw new RuntimeException('Missing or duplicate setting: '.$key);
+        foreach(array_keys(Tenoweb_Mobile_Login::defaults()) as $key) if(substr_count($html,'name="tenoweb_mobile_settings['.$key.']"')!==(in_array($key,Teno_Login_Flow::booleans(),true) ? 2 : 1)) throw new RuntimeException('Missing or duplicate setting: '.$key);
         if(strpos($html,'value="test-example-key"')!==false || strpos($html,'data-panel-link=')===false || strpos($html,'page=tenoweb-order-sms')!==false) throw new RuntimeException('Shared API privacy or settings navigation failed');
     }
     if($tab==='logs' && (strpos($html,'0912***89')===false || strpos($html,'کد ارسال‌شده')!==false || strpos($html,'01234')!==false || strpos($html,'ارسال کد تایید')===false)) throw new RuntimeException('Masked log presentation failed');

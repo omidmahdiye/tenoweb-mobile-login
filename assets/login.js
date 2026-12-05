@@ -15,8 +15,9 @@
     const duration = (seconds) =>
         `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     document.querySelectorAll(".tenoweb-mobile").forEach((form) => {
-        // Password forms submit through WooCommerce's nonce-protected login handler.
+        // Recovery forms use the plugin’s nonce-protected WordPress handler.
         if (form.dataset.mode === "password") return;
+        if (!form.elements || !form.elements.phone) return;
         if (form.dataset.ready) return;
         form.dataset.ready = "true";
         const phone = form.elements.phone,
@@ -32,6 +33,15 @@
             verifyButton = second.querySelector("[type=submit]");
         const title = form.querySelector(".tenoweb-login-title"),
             description = form.querySelector(".tenoweb-login-description");
+        const details = form.querySelector(".tenoweb-details-step"),
+            confirmation = form.querySelector(".tenoweb-confirmation-step"),
+            name = form.elements.name, secret = form.elements.password;
+        let identifier = "";
+        const emailEnabled = form.dataset.email === "1";
+        const mobileEnabled = form.dataset.mobile !== "0";
+        const nameMode = form.dataset.name || "required";
+        const mobilePassword = form.dataset.mobilePassword || "optional";
+        const emailValid = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 254;
         let token = "",
             length = 5,
             busy = "",
@@ -45,6 +55,7 @@
         function announce(message = "", kind = "info") {
             status.textContent = digits(message);
             status.dataset.kind = kind;
+            form.dataset.feedback = message ? kind : "idle";
         }
         function invalid(input, message) {
             input.setAttribute("aria-invalid", "true");
@@ -76,14 +87,23 @@
                 : "تلاش دوباره";
             phone.readOnly = !!busy || finished;
             code.readOnly = !!busy || finished;
+            if(details) {
+                const b=details.querySelector("[type=submit]");
+                b.disabled=!!busy || finished || !token;
+                buttonLabel(b, busy ? "در حال بررسی…" : step === "password" ? "ورود" : "تکمیل ثبت‌نام",!!busy);
+                if(name) name.readOnly=!!busy || finished;
+                if(secret) secret.readOnly=!!busy || finished;
+                form.querySelectorAll(".tenoweb-back").forEach(b=>b.disabled=!!busy || finished);
+            }
             form.setAttribute("aria-busy", String(!!busy));
+            form.dataset.state = finished ? "success" : busy || (step === "code" && remaining === 0 ? "expired" : step);
             buttonLabel(
                 sendButton,
                 busy === "send"
                     ? "در حال ارسال کد…"
                     : wait
                       ? `دریافت کد پس از ${duration(wait)}`
-                      : "دریافت کد تایید",
+                      : "ادامه",
                 busy === "send",
             );
             buttonLabel(
@@ -94,7 +114,7 @@
                       ? "در حال بررسی کد…"
                       : verifyWait
                         ? `تلاش دوباره پس از ${duration(verifyWait)}`
-                        : "تایید و ورود",
+                        : "تایید و ادامه",
                 busy === "verify" || finished,
             );
             resend.textContent = wait
@@ -108,12 +128,31 @@
             step = next;
             first.hidden = next !== "phone";
             second.hidden = next !== "code";
-            title.textContent =
-                next === "phone" ? "ورود یا ثبت‌نام" : "کد تایید را وارد کنید";
+            if(details) details.hidden = !["password","signup","profile"].includes(next);
+            if(confirmation) confirmation.hidden = next !== "confirmation";
+            title.textContent = ({phone:"ورود یا ثبت‌نام",code:"کد تایید",password:"رمز عبور",signup:"تکمیل ثبت‌نام",profile:"تکمیل ثبت‌نام",confirmation:"ایمیل را تایید کنید"})[next];
+            if(details && !details.hidden) {
+                details.querySelector(".tenoweb-identifier").textContent=identifier;
+                details.querySelector(".tenoweb-name-field").hidden=next === "password" || nameMode === "hidden";
+                details.querySelector(".tenoweb-password-recovery").hidden=next !== "password" || form.dataset.recovery === "0";
+                const remember=details.querySelector(".tenoweb-remember");
+                if(remember) remember.hidden=next !== "password" || form.dataset.remember === "0";
+                if(secret) {
+                    details.querySelector(".tenoweb-secret-field").hidden=next === "profile" && mobilePassword === "disabled";
+                    secret.value="";secret.type="password";
+                    secret.autocomplete=next === "password" ? "current-password" : "new-password";
+                    details.querySelector(".tenoweb-secret-field label").textContent=next === "profile" && mobilePassword === "optional" ? "رمز عبور (اختیاری)" : "رمز عبور";
+                    details.querySelector(".tenoweb-password-help").hidden=next === "password";
+                    const reveal=details.querySelector(".tenoweb-reveal");
+                    reveal.textContent="نمایش";reveal.setAttribute("aria-pressed","false");reveal.setAttribute("aria-label","نمایش رمز عبور");
+                }
+            }
+            if(next === "confirmation") confirmation.querySelector(".tenoweb-confirm-email").textContent=identifier;
             description.textContent =
                 next === "phone"
-                    ? "با تایید شماره، حساب جدید ساخته می‌شود."
+                    ? ""
                     : "کد به شماره زیر پیامک شد.";
+            description.hidden = next !== "code";
             form.querySelectorAll(".tenoweb-steps li").forEach(
                 (item, index) => {
                     if (index === (next === "phone" ? 0 : 1))
@@ -126,7 +165,7 @@
             phone.removeAttribute("aria-invalid");
             code.removeAttribute("aria-invalid");
             render();
-            if (focus) (next === "phone" ? phone : code).focus();
+            if (focus) (next === "phone" ? phone : next === "code" ? code : next === "password" ? secret : next === "confirmation" ? confirmation.querySelector("button") : nameMode !== "hidden" ? name : secret && !details.querySelector(".tenoweb-secret-field").hidden ? secret : details.querySelector("[type=submit]")).focus();
         }
         function show(data, focus) {
             const count = Number(data.digits),
@@ -154,14 +193,26 @@
         }
         async function request(action) {
             if (busy || finished) return;
+            if (action === "send" && step === "phone" && emailEnabled && phone.value.includes("@")) {
+                identifier=phone.value.trim().toLowerCase();
+                if(!emailValid(identifier)) {invalid(phone,"ایمیل معتبر وارد کنید.");return;}
+                action="identify";
+            }
+            if(["email_login","email_signup","complete"].includes(action)) {
+                if(action !== "email_login" && ((nameMode === "required" && !name.value.trim()) || name.value.length>100)) {invalid(name,"نام خود را وارد کنید.");return;}
+                if(action === "email_login" && !secret.value) {invalid(secret,"رمز عبور را وارد کنید.");return;}
+                if(action !== "email_login" && (action === "email_signup" || (action === "complete" && mobilePassword === "required") || (secret && secret.value)) && Array.from(secret.value).length<12) {invalid(secret,"رمز باید حداقل 12 کاراکتر باشد.");return;}
+            }
+            if(action === "identify" && (!token || secondsLeft(bootUntil))) return;
             if (action === "send") {
+                if(!mobileEnabled) {invalid(phone,"ایمیل معتبر وارد کنید.");return;}
                 if (!token || secondsLeft(until) || secondsLeft(bootUntil))
                     return;
                 const normalized = normalizePhone(phone.value);
                 if (!/^09[0-9]{9}$/.test(normalized)) {
                     invalid(
                         phone,
-                        "شماره موبایل معتبر مانند 09123456789 وارد کنید.",
+                        emailEnabled ? "موبایل یا ایمیل معتبر وارد کنید." : "شماره موبایل معتبر مانند 09123456789 وارد کنید.",
                     );
                     return;
                 }
@@ -193,13 +244,7 @@
             retry.hidden = true;
             phone.removeAttribute("aria-invalid");
             code.removeAttribute("aria-invalid");
-            announce(
-                action === "boot"
-                    ? "در حال آماده‌سازی ورود…"
-                    : action === "send"
-                      ? "در حال ارسال کد تایید…"
-                      : "در حال بررسی کد…",
-            );
+            announce(({boot:"در حال آماده‌سازی…",send:"در حال ارسال کد…",verify:"در حال بررسی کد…",identify:"در حال بررسی…",email_login:"در حال ورود…",email_signup:"در حال ثبت‌نام…",complete:"در حال ثبت‌نام…"})[action]);
             render();
             let focusCode = false;
             const controller = new AbortController();
@@ -211,6 +256,10 @@
                     phone: normalizePhone(phone.value),
                     code: digits(code.value),
                     website: form.elements.website.value,
+                    email: identifier,
+                    name: name ? name.value : "",
+                    password: secret && ["email_login","email_signup","complete"].includes(action) ? secret.value : "",
+                    rememberme: form.elements.rememberme && form.elements.rememberme.checked ? "1" : "",
                     context:
                         form.dataset.context === "checkout"
                             ? "checkout"
@@ -244,6 +293,7 @@
                     const deadline =
                         Date.now() +
                         Math.max(0, Number(result.data.retry) || 0) * 1000;
+                    if(action === "email_login" && secret) secret.setAttribute("aria-invalid","true");
                     if (action === "boot") bootUntil = deadline;
                     if (action === "send") until = deadline;
                     if (action === "verify") {
@@ -265,7 +315,9 @@
                         );
                     token = result.data.token;
                     bootUntil = Date.now() + 2100;
-                    if (result.data.phone) show(result.data, false);
+                    if(result.data.next === "profile" && details) {
+                        identifier=result.data.phone;phone.value=identifier;changeStep("profile");
+                    } else if (result.data.phone) show(result.data, false);
                     else {
                         until =
                             Date.now() +
@@ -274,14 +326,19 @@
                         verifyUntil = 0;
                         changeStep("phone");
                     }
-                    announce();
+                    announce(form.dataset.updated === "1" ? "رمز تغییر کرد. با رمز جدید وارد شوید." : "", "success");
                 }
                 if (action === "send") {
                     show(result.data, false);
                     focusCode = true;
                     announce("کد تایید ارسال شد.", "announcement");
                 }
-                if (action === "verify") {
+                if(["identify","email_login","email_signup","complete","verify"].includes(action) && result.data.next) {
+                    if(!["password","signup","profile","confirmation"].includes(result.data.next) || !details) throw new Error("پاسخ سرور معتبر نیست. صفحه را تازه‌سازی کنید.");
+                    identifier=result.data.identifier || result.data.phone || identifier;
+                    changeStep(result.data.next,true);
+                    announce();
+                } else if (["verify","complete","email_login","email_signup"].includes(action)) {
                     if (
                         typeof result.data.redirect !== "string" ||
                         !result.data.redirect
@@ -298,7 +355,7 @@
                             "آدرس ورود معتبر نیست. صفحه را تازه‌سازی کنید.",
                         );
                     finished = true;
-                    announce("شماره تایید شد. در حال ورود…", "success");
+                    announce("در حال ورود به حساب…", "success");
                     window.location.assign(destination.href);
                 }
             } catch (error) {
@@ -329,7 +386,7 @@
         }, 1000);
         form.addEventListener("submit", (event) => {
             event.preventDefault();
-            request(step === "phone" ? "send" : "verify");
+            request(({phone:"send",code:"verify",password:"email_login",signup:"email_signup",profile:"complete"})[step] || "boot");
         });
         resend.addEventListener("click", () => request("send"));
         retry.addEventListener("click", () => request("boot"));
@@ -339,6 +396,22 @@
             announce();
             retry.hidden = true;
         });
+        form.querySelectorAll(".tenoweb-back").forEach(button=>button.addEventListener("click",()=>{
+            if(busy || finished) return;
+            if(secret) secret.value="";
+            changeStep("phone",true);announce();retry.hidden=true;
+        }));
+        if(secret) {
+            form.querySelector(".tenoweb-reveal").addEventListener("click",event=>{
+                const shown=secret.type === "password";secret.type=shown ? "text" : "password";
+                event.currentTarget.textContent=shown ? "پنهان" : "نمایش";
+                event.currentTarget.setAttribute("aria-label",shown ? "پنهان کردن رمز عبور" : "نمایش رمز عبور");
+                event.currentTarget.setAttribute("aria-pressed",String(shown));
+            });
+        }
+        [name,secret].filter(Boolean).forEach(input=>input.addEventListener("input",()=>{
+            input.removeAttribute("aria-invalid");if(status.dataset.kind === "error") announce();
+        }));
         phone.addEventListener("input", () => {
             phone.value = digits(phone.value);
             phone.removeAttribute("aria-invalid");
@@ -350,6 +423,7 @@
             if (status.dataset.kind === "error") announce();
             if (code.value.length < length) last = "";
             if (
+                form.dataset.autosubmit !== "0" &&
                 step === "code" &&
                 code.value.length === length &&
                 code.value !== last &&

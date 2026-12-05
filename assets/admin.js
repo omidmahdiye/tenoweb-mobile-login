@@ -3,17 +3,24 @@
     const form = document.getElementById("tenoweb-otp-settings");
     if (form) {
         const passwordLogin = form.querySelector(
-            '[name="tenoweb_mobile_settings[password_login]"]',
+            'input[type=checkbox][name="tenoweb_mobile_settings[password_login]"]',
         );
         const passwordSignup = form.querySelector(
-            '[name="tenoweb_mobile_settings[password_signup]"]',
+            'input[type=checkbox][name="tenoweb_mobile_settings[password_signup]"]',
         );
+        const flowInput = key => form.querySelector(`[name="tenoweb_mobile_settings[${key}]"]:not([type=hidden])`);
         function syncPasswordOptions() {
             if (!passwordLogin || !passwordSignup) return;
+            // Email signup requires password authentication. Other preferences remain editable.
             passwordSignup.disabled = !passwordLogin.checked;
-            if (!passwordLogin.checked) passwordSignup.checked = false;
+            const generated=flowInput("generated_email").checked;
+            form.querySelector("[data-generated-config]").hidden=!generated;
+            const preview=form.querySelector("[data-generated-preview]");
+            const pattern=flowInput("generated_email_pattern").value;
+            preview.textContent=pattern.replaceAll("{mobile}","09123456789").replaceAll("{domain}",preview.dataset.domain).replaceAll("{random}","a1b2c3d4e5f6");
         }
-        passwordLogin?.addEventListener("change", syncPasswordOptions);
+        form.addEventListener("input",syncPasswordOptions);
+        form.addEventListener("change",syncPasswordOptions);
         window.addEventListener("tenoweb:discard", syncPasswordOptions);
         syncPasswordOptions();
         let dirty = false;

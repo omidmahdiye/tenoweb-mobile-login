@@ -8,7 +8,7 @@ $mode=Teno_Login_Frontend::mode();
 $checkout=Teno_Login_Frontend::input('tenoweb_return')==='checkout';
 $destination=Tenoweb_Mobile_Login::destination($checkout);
 $settings=get_option(Tenoweb_Mobile_Login::OPTION,array());
-$titles=array('password'=>'ورود با رمز عبور','forgot'=>'بازیابی رمز عبور','reset'=>'رمز عبور جدید','signup'=>'ثبت‌نام با ایمیل');
+$titles=array('password'=>'ورود با رمز عبور','forgot'=>'بازیابی رمز عبور','reset'=>'رمز عبور جدید','signup'=>'ثبت‌نام با ایمیل','confirm'=>'تایید ایمیل');
 $descriptions=array('password'=>'','forgot'=>'لینک بازیابی به ایمیل حساب ارسال می‌شود.','reset'=>'حداقل 12 کاراکتر؛ از رمز تکراری استفاده نکنید.','signup'=>'برای تعیین رمز و تکمیل ثبت‌نام، ایمیل خود را بررسی کنید.');
 $key=Teno_Login_Frontend::input('teno_key') ?: Teno_Login_Frontend::input('key',true);
 $login=Teno_Login_Frontend::input('teno_user') ?: Teno_Login_Frontend::input('user_login',true);
@@ -16,18 +16,17 @@ $invalid=false;
 if($mode==='reset') {$user=check_password_reset_key($key,$login);$invalid=is_wp_error($user) || !Teno_Login_Frontend::customer($user);}
 ?>
 <form style="<?php echo esc_attr(Teno_Login_Appearance::style()); ?>" class="woocommerce-form woocommerce-form-login login tenoweb-mobile tenoweb-password" data-mode="password" method="post" action="<?php echo esc_url(Tenoweb_Mobile_Login::auth_url($mode,$checkout)); ?>" dir="rtl" lang="fa" aria-labelledby="<?php echo esc_attr($form_id); ?>-title">
-    <header class="tenoweb-login-header"><?php $logo=Teno_Login_Appearance::logo(); if($logo): echo $logo; else: ?><span class="tenoweb-login-symbol" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span><?php endif; ?></header>
-    <h2 class="tenoweb-login-title" id="<?php echo esc_attr($form_id); ?>-title"><?php echo esc_html($titles[$mode]??$titles['password']); ?></h2>
+    <header class="tenoweb-login-header"><?php $logo=Teno_Login_Appearance::logo(); if($logo): echo $logo; else: ?><span class="tenoweb-login-symbol" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span><?php endif; ?>    <h2 class="tenoweb-login-title" id="<?php echo esc_attr($form_id); ?>-title"><?php echo esc_html($titles[$mode]??$titles['password']); ?></h2></header>
     <?php if(!empty($descriptions[$mode]) && !Teno_Login_Frontend::$success && !$invalid): ?><p class="tenoweb-login-description"><?php echo esc_html($descriptions[$mode]); ?></p><?php endif; ?>
     <?php if(Teno_Login_Frontend::$message): ?><p class="tenoweb-status" role="<?php echo Teno_Login_Frontend::$success ? 'status' : 'alert'; ?>" data-type="<?php echo Teno_Login_Frontend::$success ? 'success' : 'error'; ?>"><?php echo esc_html(Teno_Login_Frontend::$message); ?></p><?php endif; ?>
     <?php if(Teno_Login_Frontend::input('teno_updated')==='1'): ?><p class="tenoweb-status" role="status" data-type="success">رمز تغییر کرد. با رمز جدید وارد شوید.</p><?php endif; ?>
     <?php if($invalid): ?>
         <p class="tenoweb-status" data-type="error" role="alert">لینک نامعتبر یا منقضی است. لینک جدید بگیرید.</p>
-    <?php elseif(!Teno_Login_Frontend::$success): ?>
+    <?php elseif(!Teno_Login_Frontend::$success && $mode!=='confirm'): ?>
         <?php if($mode==='password') do_action('woocommerce_login_form_start'); ?>
         <?php if($mode!=='reset'): ?>
-            <label class="tenoweb-field-label" for="<?php echo esc_attr($form_id); ?>-username"><?php echo $mode==='signup' ? 'نام کاربری' : 'نام کاربری یا ایمیل'; ?></label>
-            <input id="<?php echo esc_attr($form_id); ?>-username" name="username" type="text" autocomplete="username" maxlength="<?php echo $mode==='signup' ? '60' : '254'; ?>" value="<?php echo esc_attr(Teno_Login_Frontend::input('username',true)); ?>" required dir="ltr">
+            <label class="tenoweb-field-label" for="<?php echo esc_attr($form_id); ?>-username"><?php echo $mode==='signup' ? 'نام کاربری' : ($mode==='forgot' ? 'ایمیل' : 'نام کاربری یا ایمیل'); ?></label>
+            <input id="<?php echo esc_attr($form_id); ?>-username" name="username" type="<?php echo $mode==='forgot' ? 'email' : 'text'; ?>" autocomplete="<?php echo $mode==='forgot' ? 'email' : 'username'; ?>" maxlength="<?php echo $mode==='signup' ? '60' : '254'; ?>" value="<?php echo esc_attr(Teno_Login_Frontend::input('username',true)); ?>" required dir="ltr">
         <?php endif; ?>
         <?php if($mode==='signup'): ?>
             <label class="tenoweb-field-label tenoweb-password-label" for="<?php echo esc_attr($form_id); ?>-email">ایمیل</label>
@@ -50,10 +49,9 @@ if($mode==='reset') {$user=check_password_reset_key($key,$login);$invalid=is_wp_
         <button class="tenoweb-primary" name="teno_action" value="<?php echo esc_attr($mode); ?>" type="submit"><?php echo $mode==='password' ? 'ورود' : ($mode==='reset' ? 'ذخیره رمز جدید' : 'ارسال لینک'); ?></button>
         <?php if($mode==='password') do_action('woocommerce_login_form_end'); ?>
     <?php endif; ?>
-    <nav class="tenoweb-password-recovery" aria-label="روش‌های ورود">
-        <?php if($mode==='password' || ($mode==='reset' && $invalid)): ?><a href="<?php echo esc_url(Tenoweb_Mobile_Login::auth_url('forgot',$checkout)); ?>">بازیابی رمز عبور</a><?php endif; ?>
-        <?php if($mode!=='password'): ?><a href="<?php echo esc_url(Tenoweb_Mobile_Login::password_url($checkout)); ?>">ورود با رمز عبور</a><?php elseif(!empty($settings['password_signup'])): ?><a href="<?php echo esc_url(Tenoweb_Mobile_Login::auth_url('signup',$checkout)); ?>">ثبت‌نام با ایمیل</a><?php endif; ?>
+    <nav class="tenoweb-password-recovery" aria-label="ورود">
+        <?php if($mode==='reset' && $invalid): ?><a href="<?php echo esc_url(Tenoweb_Mobile_Login::auth_url('forgot',$checkout)); ?>">دریافت لینک جدید</a><?php endif; ?>
+        <a href="<?php echo esc_url(Tenoweb_Mobile_Login::auth_url('',$checkout)); ?>">بازگشت به ورود</a>
     </nav>
-    <footer class="tenoweb-login-footer"><a href="<?php echo esc_url($destination); ?>">ورود با پیامک</a></footer>
 </form>
 <?php do_action('woocommerce_after_customer_login_form'); ?>

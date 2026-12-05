@@ -105,7 +105,7 @@ final class Tenoweb_Mobile_Login_Updater {
     }
 
     private function screenshots() {
-        $captions = array('تنظیمات ورود و اتصال پیامکی','راه‌اندازی و انتخاب ظاهر فرم','ورود و ثبت‌نام با موبایل','ورود با رمز عبور','ثبت‌نام با ایمیل','بازیابی رمز عبور','فرم تنو تیره','پنل در حالت تیره');
+        $captions = array('تنظیمات ورود و ثبت‌نام','راه‌اندازی با تنظیمات فعلی','ورود و ثبت‌نام با موبایل یا ایمیل','ورود با رمز عبور','ثبت‌نام با ایمیل','بازیابی رمز عبور','فرم تنو تیره','پنل در حالت تیره');
         $html = '<ol>';
         foreach($captions as $index => $caption) {
             $url = plugins_url('assets/media/screenshot-'.($index + 1).'.png', $this->file);

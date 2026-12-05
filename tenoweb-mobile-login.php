@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ورود پیامکی تنو
  * Description: ورود و ثبت‌نام با پیامک؛ با پشتیبانی از SMS.ir و ووکامرس اختیاری.
- * Version: 1.7.0
+ * Version: 1.8.0
  * Requires at least: 6.5
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -20,6 +20,8 @@ require_once __DIR__.'/includes/admin-ui.php';
 require_once __DIR__.'/includes/settings-tools.php';
 require_once __DIR__.'/includes/admin-view.php';
 require_once __DIR__.'/includes/frontend.php';
+require_once __DIR__.'/includes/email-auth.php';
+require_once __DIR__.'/includes/flow-settings.php';
 require_once __DIR__.'/includes/appearance.php';
 
 final class Tenoweb_Mobile_Login {
@@ -31,7 +33,7 @@ final class Tenoweb_Mobile_Login {
     private $tools;
     private $response_buffer_level;
     public static function defaults() {
-        return array_merge(Teno_Login_Appearance::defaults(),array('api_key'=>'','template_id'=>0,'parameter'=>'CODE','digits'=>5,'resend'=>60,'window'=>3600,'phone_limit'=>5,'ip_limit'=>20,'attempts'=>5,'logging'=>0,'remove_email'=>0,'password_login'=>1,'password_signup'=>0,'login_page'=>0));
+        return array_merge(Teno_Login_Appearance::defaults(),Teno_Login_Flow::defaults(),array('api_key'=>'','template_id'=>0,'parameter'=>'CODE','digits'=>5,'resend'=>60,'window'=>3600,'phone_limit'=>5,'ip_limit'=>20,'attempts'=>5,'logging'=>0,'remove_email'=>0,'password_login'=>1,'password_signup'=>0,'login_page'=>0));
     }
     public function settings() {
         $settings=wp_parse_args(get_option(self::OPTION,array()),self::defaults());
@@ -50,6 +52,8 @@ final class Tenoweb_Mobile_Login {
     public function __construct() {
         Tenoweb_Mobile_Admin_UI::register(array(__CLASS__,'api_key'));
         new Teno_Login_Frontend($this);
+        add_filter('wp_mail',array('Teno_Login_Flow','mail'),100);
+        add_filter('pre_wp_mail',array('Teno_Login_Flow','pre_mail'),PHP_INT_MAX,2);
         $this->tools=new Teno_Login_Tools($this,array($this,'sanitize'));
         add_filter('woocommerce_locate_template', array($this,'template'), 99, 3);
         add_action('woocommerce_before_customer_login_form', array($this,'assets'));
@@ -57,16 +61,16 @@ final class Tenoweb_Mobile_Login {
         add_action('init', array($this,'session'));
         add_action('tenoweb_mobile_cleanup', array($this,'cleanup'));
         add_action('init', function() { if(!wp_next_scheduled('tenoweb_mobile_cleanup')) wp_schedule_event(time()+3600,'daily','tenoweb_mobile_cleanup'); });
-        foreach (array('boot','send','verify') as $action) {
+        foreach (array('boot','send','verify','complete','identify','email_login','email_signup') as $action) {
             add_action('wp_ajax_nopriv_tenoweb_mobile_'.$action, array($this,'ajax'));
             add_action('wp_ajax_tenoweb_mobile_'.$action, array($this,'ajax'));
         }
         add_action('admin_menu', array($this,'menu'));
-        add_action('admin_enqueue_scripts',function(){wp_enqueue_style('teno-login-menu',plugins_url('assets/menu.css',__FILE__),array(),'1.7.0');});
+        add_action('admin_enqueue_scripts',function(){wp_enqueue_style('teno-login-menu',plugins_url('assets/menu.css',__FILE__),array(),'1.8.0');});
         add_action('admin_init', array($this,'register_settings'));
         add_action('admin_bar_menu',array($this,'toolbar_credit'),90);
         foreach(array('admin_enqueue_scripts','wp_enqueue_scripts') as $hook) add_action($hook,function() {
-            if(current_user_can('manage_options') && is_admin_bar_showing()) wp_enqueue_style('tenoweb-sms-toolbar',plugins_url('assets/toolbar.css',__FILE__),array(),'1.7.0');
+            if(current_user_can('manage_options') && is_admin_bar_showing()) wp_enqueue_style('tenoweb-sms-toolbar',plugins_url('assets/toolbar.css',__FILE__),array(),'1.8.0');
         });
         add_action('admin_enqueue_scripts',function($hook) {
             if($hook!=='toplevel_page_tenoweb-mobile') return;
@@ -171,18 +175,20 @@ final class Tenoweb_Mobile_Login {
     private function dispatch() {
         nocache_headers();
         if(!$this->sid) $this->fail('سرویس در دسترس نیست.');
-        foreach(array('action','token','phone','code','website','context') as $field) {
+        foreach(array('action','token','phone','code','website','context','email','name','password','rememberme') as $field) {
             if(isset($_REQUEST[$field]) && !is_string($_REQUEST[$field])) $this->fail('Invalid request.');
             if(isset($_POST[$field]) && !is_string($_POST[$field])) $this->fail('Invalid request.');
         }
         $action=str_replace('tenoweb_mobile_','',sanitize_key($_REQUEST['action']??''));
-        if(!in_array($action,array('boot','send','verify'),true)) $this->fail('Invalid request.');
+        if(!in_array($action,array('boot','send','verify','complete','identify','email_login','email_signup'),true)) $this->fail('Invalid request.');
         $key=$this->key(); $state=get_option($key,array());
         if(($_SERVER['REQUEST_METHOD']??'')!=='POST') $this->fail('Invalid request.');
         // Database-backed locks serialize requests even without a persistent object cache.
         $locks=array($key.'_lock','tenoweb_ip_lock_'.hash('sha256',$_SERVER['REMOTE_ADDR']??''));
-        $phone=self::normalize(wp_unslash($action==='verify' ? ($state['phone']??'') : ($_POST['phone']??'')));
+        $phone=self::normalize(wp_unslash(in_array($action,array('verify','complete'),true) ? ($state['phone']??'') : ($_POST['phone']??'')));
         if($action!=='boot') $locks[]='tenoweb_phone_lock_'.hash('sha256',$phone);
+        $email=strtolower(trim(wp_unslash($_POST['email']??'')));
+        if(in_array($action,array('identify','email_login','email_signup'),true)) $locks[]='tenoweb_email_lock_'.hash('sha256',$email);
         $owned=array();
         foreach($locks as $lock) {
             $old=get_option($lock);
@@ -201,18 +207,33 @@ final class Tenoweb_Mobile_Login {
             delete_option($key); $state=array();
         }
         if($action==='boot') {
+            if(empty($s['mobile_login'])) {unset($state['phone'],$state['verified_until'],$state['digits']);if($state) update_option($key,$state,false);}
             if(empty($state['csrf'])) {
                 $retry=$this->limit('boot:'.($_SERVER['REMOTE_ADDR']??''),100,3600);
                 if($retry) $this->fail('Too many sessions. Please try again later.',$retry);
                 $state=array('csrf'=>bin2hex(random_bytes(24)),'started'=>time(),'until'=>time()+self::SESSION_LIFETIME);
                 update_option($key,$state,false);
             }
+            if(($state['verified_until']??0)>time()) $this->respond(true,array('token'=>$state['csrf'],'next'=>'profile','phone'=>$state['phone']));
             $entry=$state['numbers'][$state['phone']??'']??array();
             $active=!empty($entry['hash']) && ($entry['expires']??0)>time();
             $this->respond(true,array('token'=>$state['csrf'],'phone'=>$active ? $state['phone'] : '','retry'=>max(0,($state['sent']??0)+$s['resend']-time()),'digits'=>$state['digits']??$s['digits'],'expires_in'=>max(0,($entry['expires']??0)-time())));
         }
         if(empty($state['csrf']) || !hash_equals($state['csrf'],(string)($_POST['token']??'')) || !empty($_POST['website']) || time()-$state['started']<2) $this->fail('درخواست نامعتبر است. دوباره تلاش کنید.');
+        if(in_array($action,array('identify','email_login','email_signup'),true)) {
+            foreach(array('email-ip:'.($_SERVER['REMOTE_ADDR']??''),'email:'.$email) as $identity) {
+                $retry=$this->limit($identity,10,900);
+                if($retry) $this->fail('تعداد تلاش‌ها زیاد است. کمی بعد تلاش کنید.',$retry);
+            }
+            if($action==='identify') {unset($state['verified_until'],$state['phone'],$state['digits']);update_option($key,$state,false);}
+            $result=Teno_Login_Email_Auth::run($action,$email,$s);
+            if(is_wp_error($result)) $this->fail($result->get_error_message());
+            if(isset($result['redirect'])) delete_option($key);
+            $this->respond(true,$result);
+        }
+        if(in_array($action,array('send','verify','complete'),true) && empty($s['mobile_login'])) $this->fail('ورود پیامکی غیرفعال است.');
         if($action==='send') {
+            unset($state['verified_until']);
             if(!$phone) $this->fail('شماره موبایل معتبر مانند 09123456789 وارد کنید.');
             if(!$s['api_key'] || !$s['template_id']) $this->fail('تنظیمات پیامک تکمیل نشده است.');
             $wait=max(0,($state['sent']??0)+$s['resend']-time());
@@ -239,8 +260,11 @@ final class Tenoweb_Mobile_Login {
             $state['phone']=$phone; $state['digits']=$entry['digits']; update_option($key,$state,false);
             $this->log('sent',$phone); $this->respond(true,array('phone'=>$phone,'retry'=>$s['resend'],'digits'=>$entry['digits'],'expires_in'=>max(0,$entry['expires']-time())));
         }
-        if($action!=='verify' || empty($state['phone'])) $this->fail('ابتدا کد دریافت کنید.');
+        if(!in_array($action,array('verify','complete'),true) || empty($state['phone'])) $this->fail('ابتدا کد دریافت کنید.');
         $phone=$state['phone']; $entry=$state['numbers'][$phone];
+        if($action==='complete') {
+            if(($state['verified_until']??0)<=time()) $this->fail('تایید شماره منقضی شد. کد جدید بگیرید.');
+        } else {
         if(empty($entry['expires']) || $entry['expires']<=time()) $this->fail('کد تایید منقضی شده است. لطفاً کد جدید درخواست کنید.');
         $retry=$this->limit('verify:'.($_SERVER['REMOTE_ADDR']??''),$s['ip_limit']*3,$s['window']);
         if($retry) $this->fail('تعداد تلاش‌ها بیش از حد مجاز است.',$retry);
@@ -248,6 +272,7 @@ final class Tenoweb_Mobile_Login {
         $code=strtr(wp_unslash($_POST['code']??''),array('۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9','٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9'));
         $state['numbers'][$phone]['attempts']++; update_option($key,$state,false);
         if(empty($entry['hash']) || !hash_equals($entry['hash'],hash_hmac('sha256',$code,wp_salt('auth')))) { $this->log('invalid_code',$phone); $this->fail('کد وارد شده صحیح نیست.'); }
+        }
         // Billing fields are editable contact details, never proof of account ownership.
         $users=get_users(array('meta_key'=>'tenoweb_verified_mobile','meta_value'=>$phone,'number'=>2,'count_total'=>false));
         if(count($users)>1) $this->fail('این شماره به چند حساب متصل است. با پشتیبانی تماس بگیرید.');
@@ -255,7 +280,25 @@ final class Tenoweb_Mobile_Login {
         if(!$user && get_user_by('login',$phone)) $this->fail('برای اتصال شماره به حساب موجود با پشتیبانی تماس بگیرید.');
         if($user && !Teno_Login_Frontend::customer($user)) $this->fail('برای این حساب از ورود عادی وردپرس استفاده کنید.');
         if(!$user) {
-            $customer_data=array('user_login'=>$phone,'user_pass'=>wp_generate_password(32,true,true),'user_email'=>'','role'=>function_exists('WC') ? 'customer' : 'subscriber','display_name'=>$phone,'first_name'=>'','last_name'=>'','source'=>'tenoweb-mobile-login');
+            if(empty($s['mobile_signup'])) $this->fail('ثبت‌نام با موبایل غیرفعال است.');
+            $password_mode=self::password_enabled() ? $s['mobile_password'] : 'disabled';
+            if($action==='verify' && ($s['signup_name']!=='hidden' || $password_mode!=='disabled')) {
+                unset($state['numbers'][$phone]['hash']);
+                $state['verified_until']=time()+600;
+                update_option($key,$state,false);
+                $this->respond(true,array('next'=>'profile','phone'=>$phone));
+            }
+            $name=sanitize_text_field(wp_unslash($_POST['name']??''));
+            $password=wp_unslash($_POST['password']??'');
+            if($s['signup_name']==='hidden') $name='';
+            if(($s['signup_name']==='required' && !$name) || strlen($name)>200) $this->fail('نام خود را وارد کنید.');
+            if($password_mode==='disabled') $password='';
+            if($password_mode==='required' && !$password) $this->fail('رمز عبور را وارد کنید.');
+            if($password && !self::password_enabled()) $this->fail('رمز عبور غیرفعال است.');
+            if($password && !Teno_Login_Email_Auth::password_valid($password)) $this->fail('رمز باید حداقل 12 کاراکتر باشد.');
+            $generated_email=Teno_Login_Flow::generated_address($phone,$s);
+            if(is_wp_error($generated_email)) $this->fail($generated_email->get_error_message());
+            $customer_data=array('user_login'=>$phone,'user_pass'=>$password ?: wp_generate_password(32,true,true),'user_email'=>$generated_email,'meta_input'=>$generated_email ? array('teno_generated_email'=>$generated_email) : array(),'role'=>function_exists('WC') ? 'customer' : 'subscriber','display_name'=>$name ?: 'کاربر','first_name'=>$name,'last_name'=>'','source'=>'tenoweb-mobile-login');
             $id=wp_insert_user($customer_data);
             if(is_wp_error($id)) $this->fail('ایجاد حساب ناموفق بود. دوباره تلاش کنید.');
             if(function_exists('WC')) update_user_meta($id,'billing_phone',$phone);
@@ -269,11 +312,12 @@ final class Tenoweb_Mobile_Login {
         delete_option($key);
         if(function_exists('WC')) {
             if(!WC()->session && is_callable(array(WC(),'initialize_session'))) WC()->initialize_session();
-            wc_set_customer_auth_cookie($user->ID);
+            if(!empty($s['remember_mobile'])) wc_set_customer_auth_cookie($user->ID);
+            else {wp_set_current_user($user->ID);wp_set_auth_cookie($user->ID,false,is_ssl());}
             if(is_callable(array(WC()->session,'set_customer_session_cookie'))) WC()->session->set_customer_session_cookie(true);
         } else {
             wp_set_current_user($user->ID);
-            wp_set_auth_cookie($user->ID,true,is_ssl());
+            wp_set_auth_cookie($user->ID,!empty($s['remember_mobile']),is_ssl());
         }
         do_action('wp_login',$user->user_login,$user);
         $this->log('login',$phone);
@@ -312,8 +356,8 @@ final class Tenoweb_Mobile_Login {
         return __DIR__.'/templates/form-login.php';
     }
     public function assets() {
-        wp_enqueue_style('tenoweb-mobile',plugins_url('assets/login.css',__FILE__),array(),'1.7.0');
-        wp_enqueue_script('tenoweb-mobile',plugins_url('assets/login.js',__FILE__),array(),'1.7.0',true);
+        wp_enqueue_style('tenoweb-mobile',plugins_url('assets/login.css',__FILE__),array(),'1.8.0');
+        wp_enqueue_script('tenoweb-mobile',plugins_url('assets/login.js',__FILE__),array(),(string)filemtime(__DIR__.'/assets/login.js'),true);
         wp_localize_script('tenoweb-mobile','tenowebMobile',array('url'=>admin_url('admin-ajax.php')));
     }
     public function menu() { add_menu_page('ورود پیامکی تنو','ورود پیامکی تنو','manage_options','tenoweb-mobile',array($this,'admin'),'dashicons-smartphone',56); }
@@ -325,6 +369,13 @@ final class Tenoweb_Mobile_Login {
         if(!is_array($input)) return get_option(self::OPTION,self::defaults());
         foreach($input as $value) if(!is_scalar($value) && $value!==null) return get_option(self::OPTION,self::defaults());
         $out=self::defaults();
+        foreach(array('logging','remove_email','password_login','password_signup') as $key) $out[$key]=empty($input[$key]) ? 0 : 1;
+        foreach(Teno_Login_Flow::booleans() as $key) $out[$key]=!empty($input[$key]??$out[$key]) ? 1 : 0;
+        foreach(Teno_Login_Flow::enums() as $key=>$values) $out[$key]=(string)($input[$key]??$out[$key]);
+        $out['generated_email_pattern']=trim((string)($input['generated_email_pattern']??$out['generated_email_pattern']));
+        if(!$out['generated_email'] && !Teno_Login_Flow::valid_pattern($out['generated_email_pattern'])) $out['generated_email_pattern']=Teno_Login_Flow::settings()['generated_email_pattern'];
+        $flow_error=Teno_Login_Flow::validate($out);
+        if($flow_error) {add_settings_error(self::OPTION,'teno_flow',$flow_error,'error');return wp_parse_args(get_option(self::OPTION,array()),self::defaults());}
         $api_key=trim((string)($input['api_key']??''));
         if(!defined('TENOWEB_SMS_API_KEY')) {
             if(!empty($input['clear_api_key'])) update_option(self::SHARED_API_OPTION,'',false);
@@ -334,7 +385,6 @@ final class Tenoweb_Mobile_Login {
         $out['api_key']='';
         $out['parameter']=preg_replace('/[^a-zA-Z0-9_]/','',$input['parameter']??'CODE') ?: 'CODE';
         foreach(array('template_id'=>array(0,PHP_INT_MAX),'digits'=>array(4,8),'resend'=>array(10,3600),'window'=>array(60,86400),'phone_limit'=>array(1,100),'ip_limit'=>array(1,1000),'attempts'=>array(1,20)) as $key=>$bounds) $out[$key]=max($bounds[0],min($bounds[1],absint($input[$key]??$out[$key])));
-        foreach(array('logging','remove_email','password_login','password_signup') as $key) $out[$key]=empty($input[$key]) ? 0 : 1;
         $out=array_merge($out,Teno_Login_Appearance::clean($input));
         $out['login_page']=absint($input['login_page']??0);
         if(!$out['password_login']) $out['password_signup']=0;

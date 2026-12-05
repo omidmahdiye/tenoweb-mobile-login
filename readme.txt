@@ -2,7 +2,7 @@
 Tags: woocommerce, sms, sms-ir, persian
 Requires at least: 6.5
 Requires PHP: 7.4
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,14 @@ The companion Tenoweb plugin is optional. Both share the SMS.ir API key stored i
 3. Configure the API key and approved SMS.ir template.
 4. Open ورود پیامکی تنو > ورود و ثبت‌نام to configure password login/signup and an optional page containing [teno_sms_login].
 5. Use the dashboard login-page link; standalone sites have a built-in page. Validate on staging before enabling on a live site.
+
+== Login flow settings ==
+
+Use ورود پیامکی تنو > ورود و ثبت‌نام to choose mobile and email login/signup, required/optional/hidden name, optional/required/no mobile password, email confirmation, recovery, remembered login and automatic code submission. The setup wizard loads these same settings. JSON export/import includes them.
+
+Generated email is off by default. When enabled it applies only to new mobile accounts. Patterns support {mobile}, {domain} (the current site's hostname without www) and {random}, for example {mobile}@{domain} or user-{mobile}@members.example.com. Use {mobile} or {random} in the local part. Collisions receive a unique suffix; existing accounts and real emails are never overwritten or linked by the generated address.
+
+Generated addresses are marked placeholders. While the plugin is active, email login and password recovery cannot use them, and WordPress mail recipients matching them are suppressed. Replacing the account email with a real address restores normal email handling. Disabling email confirmation affects new email signups; previously pending accounts must still confirm ownership.
 
 == External services ==
 
@@ -41,9 +49,9 @@ Security and reliability update. Request a fresh OTP after upgrading. Existing a
 
 == Screenshots ==
 
-1. تنظیمات ورود و اتصال پیامکی
-2. راه‌اندازی و انتخاب ظاهر فرم
-3. ورود و ثبت‌نام با موبایل
+1. تنظیمات ورود و ثبت‌نام
+2. راه‌اندازی با تنظیمات فعلی
+3. ورود و ثبت‌نام با موبایل یا ایمیل
 4. ورود با رمز عبور
 5. ثبت‌نام با ایمیل
 6. بازیابی رمز عبور
@@ -51,6 +59,14 @@ Security and reliability update. Request a fresh OTP after upgrading. Existing a
 8. پنل در حالت تیره
 
 == Changelog ==
+
+= 1.8.0 =
+* Unify mobile/email entry: SMS verification for mobile, password login for existing emails, and configurable signup for new users.
+* Add admin and wizard controls for login/signup methods, name collection, mobile password requirements, email confirmation, recovery, remembered sessions and automatic OTP submission.
+* Add opt-in generated emails for new mobile accounts with configurable tokens, collision isolation and placeholder mail/recovery protection.
+* Redesign compact light/dark forms with clearer Persian labels, accessible password visibility, action feedback and reduced-motion support.
+* Improve compact admin readability and refresh bundled screenshots. Include new flow settings in validated JSON export/import.
+* Validate authentication and configuration on Persian WordPress, including WooCommerce and standalone flows, replay protection and server-side policy enforcement.
 
 = 1.7.0 =
 * Persian plugin name, refreshed admin interface with light/dark/system display modes, and local plugin banners, icons and screenshots.

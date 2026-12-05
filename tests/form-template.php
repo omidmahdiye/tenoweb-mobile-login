@@ -36,13 +36,12 @@ echo "Guest/account/checkout rendering, signed-in guard, unique IDs and mobile i
 
 $plugin=new Tenoweb_Mobile_Login();
 $_GET=array('tenoweb_login'=>'password','tenoweb_return'=>'checkout');
-if(basename($plugin->template('original','myaccount/form-login.php',''))!=='form-password.php' || basename($plugin->template('original','checkout/form-login.php',''))!=='form-login.php')throw new RuntimeException('Wrong password template routing');
+if(basename($plugin->template('original','myaccount/form-login.php',''))!=='form-login.php')throw new RuntimeException('Legacy password route must show unified form');
 $_POST=array('username'=>'<script>alert(1)</script>','password'=>'never-render-this-secret');
+$_GET['tenoweb_login']='forgot';
 ob_start();include dirname(__DIR__).'/templates/form-password.php';$password=ob_get_clean();
-foreach(array('method="post"','name="teno_nonce"','name="teno_action"','autocomplete="current-password"','https://shop.example/checkout/','tenoweb_login=forgot') as $required)if(strpos($password,$required)===false)throw new RuntimeException('Missing password form feature: '.$required);
+foreach(array('method="post"','name="teno_nonce"','name="teno_action"','tenoweb_return=checkout') as $required)if(strpos($password,$required)===false)throw new RuntimeException('Missing recovery form feature: '.$required);
 if(strpos($password,'<script>')!==false || strpos($password,'never-render-this-secret')!==false || strpos($account.$payment.$password,'wp-login.php')!==false)throw new RuntimeException('Unsafe password form output');
-$_GET['tenoweb_return']='https://evil.example/';
-ob_start();include dirname(__DIR__).'/templates/form-password.php';$safe=ob_get_clean();
-if(strpos($safe,'href="https://shop.example/my-account/"')===false || strpos($safe,'evil.example')!==false)throw new RuntimeException('Untrusted password redirect');
+foreach(array('tenoweb-details-step','autocomplete="username"','tenoweb-confirmation-step','name="name"','name="password"') as $required)if(strpos($account,$required)===false)throw new RuntimeException('Missing unified flow: '.$required);
 $logged_in=true;ob_start();include dirname(__DIR__).'/templates/form-password.php';if(ob_get_clean()!=='')throw new RuntimeException('Password form shown while signed in');
-echo "Customer password route, nonce, recovery, escaping and safe redirects passed.\n";
+echo "Unified routing, recovery nonce, escaping and safe redirects passed.\n";

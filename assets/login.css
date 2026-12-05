@@ -445,10 +445,10 @@ form.tenoweb-mobile .tenoweb-status[data-kind="announcement"] {
     clip-path: inset(50%);
 }
 
-form.tenoweb-password .tenoweb-password-label {
+form.tenoweb-mobile .tenoweb-password-label {
     margin-top: 20px;
 }
-form.tenoweb-password
+form.tenoweb-mobile
     input:is(
         [name="username"],
         [name="password"],
@@ -458,7 +458,7 @@ form.tenoweb-password
     font-size: 16px;
     letter-spacing: normal;
 }
-form.tenoweb-password .tenoweb-remember {
+form.tenoweb-mobile .tenoweb-remember {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -467,18 +467,18 @@ form.tenoweb-password .tenoweb-remember {
     cursor: pointer;
     font-size: 13px;
 }
-form.tenoweb-password .tenoweb-remember input {
+form.tenoweb-mobile .tenoweb-remember input {
     width: 18px;
     height: 18px;
     margin: 0;
     accent-color: var(--tenoweb-login-accent);
 }
-form.tenoweb-password .tenoweb-password-recovery {
+form.tenoweb-mobile .tenoweb-password-recovery {
     margin: 12px 0 0;
     text-align: center;
     font-size: 13px;
 }
-form.tenoweb-password .tenoweb-password-recovery a {
+form.tenoweb-mobile .tenoweb-password-recovery a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -487,10 +487,10 @@ form.tenoweb-password .tenoweb-password-recovery a {
     text-underline-offset: 4px;
 }
 
-form.tenoweb-password .tenoweb-primary {
+form.tenoweb-mobile .tenoweb-primary {
     margin-top: 20px;
 }
-form.tenoweb-password .tenoweb-password-recovery {
+form.tenoweb-mobile .tenoweb-password-recovery {
     display: flex;
     flex-direction: column;
 }
@@ -566,3 +566,114 @@ form.tenoweb-mobile .tenoweb-steps li[aria-current=step] {color:var(--tenoweb-lo
 .teno-auth-page {background:var(--tenoweb-login-page,#f6f7fb);color:var(--tenoweb-login-ink,#202126);color-scheme:var(--tenoweb-login-scheme,light)}
 .teno-auth-page .teno-auth-home {color:inherit;text-decoration:none;font-size:15px}
 @media(max-width:600px){form.tenoweb-mobile{padding:26px 22px}form.tenoweb-mobile .tenoweb-login-title{font-size:26px}}
+/* Compact authentication layout, pending visual review. */
+form.tenoweb-mobile,.woocommerce form.woocommerce-form-login.tenoweb-mobile {
+ padding:24px;margin:12px auto;font-size:16px;line-height:1.7;
+}
+form.tenoweb-mobile .tenoweb-login-header {justify-content:flex-start;gap:12px;margin-bottom:12px;flex-wrap:nowrap}
+form.tenoweb-mobile .tenoweb-login-symbol {width:38px;height:38px;border-radius:10px}
+form.tenoweb-mobile .tenoweb-login-symbol svg {width:23px;height:23px}
+form.tenoweb-mobile .teno-login-logo {max-width:90px;max-height:38px}
+form.tenoweb-mobile h2.tenoweb-login-title {font-size:26px;line-height:1.5;margin:0;font-weight:750;letter-spacing:-.4px;min-width:0}
+form.tenoweb-mobile .tenoweb-login-description {font-size:14px;line-height:1.8;margin:0 0 16px}
+form.tenoweb-mobile .tenoweb-field-label {font-size:15px;line-height:1.7;margin-bottom:6px;font-weight:550}
+form.tenoweb-mobile input:is([name=phone],[name=code],[name=username],[name=password],[name=email],[name=password_confirm],[name=name]) {
+ display:block;width:100%;max-width:none;min-width:0;box-sizing:border-box;height:48px;min-height:48px;padding:10px 12px;margin:0;
+ font:400 16px/1.5 var(--tenoweb-login-font,TenowebLogin),Tahoma,sans-serif;color:var(--tenoweb-login-ink);text-align:left;direction:ltr;
+ background:color-mix(in srgb,var(--tenoweb-login-surface) 97%,var(--tenoweb-login-ink));border:1px solid var(--tenoweb-login-border);border-radius:8px;box-shadow:none;letter-spacing:normal;
+}
+form.tenoweb-mobile input[name=phone] {font-size:18px;letter-spacing:.03em}
+form.tenoweb-mobile input[name=code] {text-align:center;font-size:24px;letter-spacing:.3em}
+form.tenoweb-mobile input:focus {border-color:var(--tenoweb-login-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--tenoweb-login-accent) 15%,transparent)}
+form.tenoweb-mobile input[aria-invalid=true] {border-color:var(--tenoweb-login-error)}
+form.tenoweb-mobile .tenoweb-field-help {font-size:13px;line-height:1.7;margin-top:6px}
+form.tenoweb-mobile button.tenoweb-primary {font-size:16px;min-height:48px;padding:10px 14px;margin-top:14px;border-radius:8px}
+form.tenoweb-mobile .tenoweb-password-label {margin-top:14px}
+form.tenoweb-mobile .tenoweb-remember {font-size:14px;min-height:36px;margin:8px 0 0;gap:8px}
+form.tenoweb-mobile .tenoweb-password-recovery {flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:0 12px;font-size:14px;margin:8px 0 0}
+form.tenoweb-mobile .tenoweb-password-recovery a {min-height:44px;font-size:14px;text-decoration:none}
+form.tenoweb-mobile .tenoweb-login-footer {margin-top:10px;padding-top:6px}
+form.tenoweb-mobile .tenoweb-login-footer a {font-size:14px;min-height:44px;padding:6px 12px}
+form.tenoweb-mobile .tenoweb-recipient {padding:4px 10px;margin-bottom:12px}
+form.tenoweb-mobile .tenoweb-edit,form.tenoweb-mobile .tenoweb-resend,form.tenoweb-mobile .tenoweb-retry {font-size:14px}
+form.tenoweb-mobile .tenoweb-expiry {font-size:13px}
+form.tenoweb-mobile .tenoweb-code-meta {margin-top:6px}
+form.tenoweb-mobile .tenoweb-security-note {font-size:13px;margin-top:8px}
+form.tenoweb-mobile .tenoweb-status:not(:empty) {font-size:14px;line-height:1.8;margin:12px 0;padding:10px 12px}
+form.tenoweb-mobile .tenoweb-status[data-kind=error] {background:color-mix(in srgb,var(--tenoweb-login-error) 8%,var(--tenoweb-login-surface));color:var(--tenoweb-login-error);border-color:var(--tenoweb-login-border)}
+form.tenoweb-mobile .tenoweb-status[data-kind=success] {background:color-mix(in srgb,#0b9870 9%,var(--tenoweb-login-surface));color:var(--tenoweb-login-ink);border-color:var(--tenoweb-login-border)}
+.teno-auth-shell {justify-content:flex-start;padding:clamp(24px,6vh,64px) 16px 24px}
+.teno-auth-page .teno-auth-home {font-size:16px;margin-bottom:8px}
+@media(max-width:600px){form.tenoweb-mobile,.woocommerce form.woocommerce-form-login.tenoweb-mobile{padding:20px;margin:8px auto}form.tenoweb-mobile h2.tenoweb-login-title{font-size:24px}.teno-auth-shell{padding:24px 12px}.teno-auth-page .teno-auth-home{margin-bottom:10px}}
+/* Landing-page visual direction: bold centered type, neutral surfaces and one blue action. */
+form.tenoweb-mobile .tenoweb-login-header {justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+form.tenoweb-mobile .tenoweb-login-symbol {display:none}
+form.tenoweb-mobile h2.tenoweb-login-title {font-size:28px;font-weight:800;line-height:1.45;text-align:center;letter-spacing:-.7px}
+form.tenoweb-mobile .tenoweb-login-description {text-align:center}
+form.tenoweb-mobile,.woocommerce form.woocommerce-form-login.tenoweb-mobile {box-shadow:0 2px 6px #00000004}
+form.tenoweb-mobile input:is([name=phone],[name=code],[name=username],[name=password],[name=email],[name=password_confirm],[name=name]) {background:var(--tenoweb-login-surface);border-radius:8px}
+form.tenoweb-mobile button.tenoweb-primary {box-shadow:none;border-radius:10px}
+form.tenoweb-mobile .tenoweb-login-footer a {border:1px solid var(--tenoweb-login-border);width:100%;border-radius:10px;color:var(--tenoweb-login-ink)}
+form.tenoweb-mobile .tenoweb-login-footer {border:0;padding:0;margin-top:8px}
+.teno-auth-page {background-image:linear-gradient(color-mix(in srgb,var(--tenoweb-login-ink) 4%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--tenoweb-login-ink) 4%,transparent) 1px,transparent 1px);background-size:48px 48px}
+@media(max-width:600px){form.tenoweb-mobile h2.tenoweb-login-title{font-size:27px}}
+form.tenoweb-mobile .tenoweb-password-recovery a {color:var(--tenoweb-login-link,var(--tenoweb-login-accent))}
+/* Field hierarchy and feedback: labels stay visible; motion follows user actions. */
+form.tenoweb-mobile .tenoweb-field-label {font-size:15px;font-weight:650;letter-spacing:0;line-height:1.6;margin:0 2px 7px;color:var(--tenoweb-login-ink);transition:color .16s ease}
+form.tenoweb-mobile .tenoweb-field-label:has(+input:focus) {color:var(--tenoweb-login-link,var(--tenoweb-login-accent))}
+form.tenoweb-mobile input:is([name=phone],[name=code],[name=username],[name=password],[name=email],[name=password_confirm],[name=name]) {transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+form.tenoweb-mobile .tenoweb-field-help {text-align:center;margin-top:8px}
+form.tenoweb-mobile .tenoweb-phone-step {margin-top:18px}
+form.tenoweb-mobile .tenoweb-password-label {margin-top:14px}
+form.tenoweb-mobile .tenoweb-remember {display:flex;justify-content:space-between;align-items:center;padding:8px 12px;min-height:44px;border-radius:8px;background:color-mix(in srgb,var(--tenoweb-login-surface) 94%,var(--tenoweb-login-ink));margin:12px 0 0;font-size:14px;cursor:pointer}
+form.tenoweb-mobile .tenoweb-remember span {order:0}
+form.tenoweb-mobile .tenoweb-remember input {order:1;appearance:none;-webkit-appearance:none;flex:none;width:36px;height:22px;border:1px solid var(--tenoweb-login-border);border-radius:100px;background:var(--tenoweb-login-border);position:relative;cursor:pointer;transition:background .18s ease,border-color .18s ease}
+form.tenoweb-mobile .tenoweb-remember input::before {content:none}
+form.tenoweb-mobile .tenoweb-remember input::after {content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0002;transition:transform .18s ease}
+form.tenoweb-mobile .tenoweb-remember input:checked {background:var(--tenoweb-login-accent);border-color:var(--tenoweb-login-accent)}
+form.tenoweb-mobile .tenoweb-remember input:checked::after {transform:translateX(14px)}
+form.tenoweb-mobile .tenoweb-remember input:focus-visible {outline:3px solid var(--tenoweb-login-link,var(--tenoweb-login-accent));outline-offset:3px}
+form.tenoweb-mobile .tenoweb-password-recovery {display:flex;gap:8px;margin:8px 0 0}
+form.tenoweb-mobile .tenoweb-password-recovery a {flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;min-height:44px;border:1px solid var(--tenoweb-login-border);border-radius:10px;font-size:14px;line-height:1.6;color:var(--tenoweb-login-ink);text-decoration:none}
+form.tenoweb-mobile .tenoweb-login-footer a,form.tenoweb-mobile .tenoweb-password-recovery a {transition:background-color .16s ease,border-color .16s ease,transform .12s ease}
+form.tenoweb-mobile .tenoweb-login-footer a:hover,form.tenoweb-mobile .tenoweb-password-recovery a:hover {background:color-mix(in srgb,var(--tenoweb-login-accent) 6%,var(--tenoweb-login-surface));border-color:var(--tenoweb-login-accent)}
+form.tenoweb-mobile button.tenoweb-primary {transition:transform .12s ease,background-color .16s ease,opacity .16s ease}
+form.tenoweb-mobile button.tenoweb-primary:active:not(:disabled) {transform:scale(.985)}
+form.tenoweb-mobile .tenoweb-code-step:not([hidden]),form.tenoweb-mobile .tenoweb-phone-step:not([hidden]) {animation:teno-step-in .2s ease-out both}
+form.tenoweb-mobile .tenoweb-status:not(:empty) {animation:teno-feedback-in .18s ease-out both}
+form.tenoweb-mobile input[name=code] {height:60px;min-height:60px;font-size:28px;font-weight:600;letter-spacing:.28em;border-width:2px;border-radius:12px}
+form.tenoweb-mobile[data-feedback=error] input[aria-invalid=true] {border-color:var(--tenoweb-login-error);animation:teno-field-nudge .22s ease-out}
+form.tenoweb-mobile[data-state=expired] input[name=code] {border-style:dashed;opacity:.65}
+form.tenoweb-mobile[data-state=expired] .tenoweb-expiry {color:var(--tenoweb-login-error);font-weight:600}
+form.tenoweb-mobile[data-state=success] input[name=code] {border-color:#12956e}
+form.tenoweb-mobile .tenoweb-code-meta {flex-wrap:wrap;gap:4px 8px}
+@keyframes teno-step-in {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes teno-feedback-in {from{opacity:0}to{opacity:1}}
+@keyframes teno-field-nudge {0%,100%{transform:translateX(0)}35%{transform:translateX(3px)}70%{transform:translateX(-3px)}}
+@media(prefers-reduced-motion:reduce){form.tenoweb-mobile *,form.tenoweb-mobile *::after{animation:none!important;transition:none!important}}
+/* Unified identity flow: one compact card, progressive disclosure. */
+.tenoweb-mobile .tenoweb-details-step > div + div {margin-top:18px}
+.tenoweb-mobile .tenoweb-secret-wrap {position:relative;display:flex;align-items:center;margin-top:8px}
+.tenoweb-mobile .tenoweb-secret-wrap input {margin:0;padding-inline-start:72px;width:100%}
+.tenoweb-mobile .tenoweb-secret-wrap .tenoweb-reveal {position:absolute;inset-inline-start:8px;top:6px;bottom:6px;border:0;background:transparent;color:var(--tenoweb-login-link,var(--tenoweb-login-accent));font:inherit;font-size:13px;font-weight:600;min-width:52px;padding:4px;cursor:pointer}
+.tenoweb-mobile .tenoweb-details-step [type=submit] {margin-top:18px}
+.tenoweb-mobile .tenoweb-recipient {gap:12px;min-width:0}
+.tenoweb-mobile .tenoweb-recipient b {overflow-wrap:anywhere;min-width:0;font-size:15px}
+.tenoweb-mobile .tenoweb-back {font:inherit;font-size:13px;border:0;background:transparent;color:var(--tenoweb-login-link,var(--tenoweb-login-accent));min-height:44px;min-width:44px;cursor:pointer;flex-shrink:0}
+.tenoweb-mobile .tenoweb-confirmation-step {text-align:center;overflow-wrap:anywhere}
+.tenoweb-mobile .tenoweb-confirmation-step p {font-size:15px;line-height:1.9;margin:14px 0}
+.tenoweb-mobile .tenoweb-confirmation-step .tenoweb-primary {color:#fff;background:var(--tenoweb-login-accent);margin-top:18px;width:100%;font-size:16px}
+.tenoweb-mobile .tenoweb-confirm-mark {margin:8px auto 16px;width:52px;height:52px;display:grid;place-items:center;border:2px solid currentColor;border-radius:50%;color:var(--tenoweb-login-accent);font-size:28px}
+.tenoweb-mobile .tenoweb-details-step:not([hidden]),.tenoweb-mobile .tenoweb-confirmation-step:not([hidden]) {animation:teno-step-in .2s ease-out both}
+.tenoweb-mobile [hidden] {display:none!important}
+.tenoweb-mobile input[name=phone]::placeholder {font-size:14px;letter-spacing:0}
+@media(prefers-reduced-motion:reduce){.tenoweb-mobile .tenoweb-details-step,.tenoweb-mobile .tenoweb-confirmation-step {animation:none!important}}
+
+form.tenoweb-mobile input[name=name]{direction:rtl;text-align:right;letter-spacing:normal}
+form.tenoweb-mobile .tenoweb-secret-wrap input[name=password]{padding-inline-start:72px;margin:0}
+form.tenoweb-mobile .tenoweb-field-label:has(+.tenoweb-secret-wrap:focus-within){color:var(--tenoweb-login-link)}
+
+.tenoweb-account{box-sizing:border-box;width:min(100%,440px);padding:24px;border:1px solid var(--tenoweb-login-border);border-radius:16px;background:var(--tenoweb-login-surface);color:var(--tenoweb-login-ink);text-align:center;font-family:var(--tenoweb-login-font,TenowebLogin),Tahoma,sans-serif}
+.tenoweb-account h2{font-size:27px;font-weight:800;margin:0 0 20px}
+.tenoweb-account a{display:flex;align-items:center;justify-content:center;min-height:48px;color:var(--tenoweb-login-link);font-size:15px;text-decoration:none}
+.tenoweb-account .tenoweb-account-continue{background:var(--tenoweb-login-accent);color:#fff;border-radius:10px;font-weight:600;margin-bottom:8px}
