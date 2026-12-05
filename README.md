@@ -2,17 +2,17 @@
 
 SMS.ir one-time-code customer login with Persian UI and Iranian mobile-number normalization.
 
-Version **1.2.0** · GPL-2.0-or-later · PHP 7.4+ · WordPress 6.5+ · WooCommerce required.
+Version **1.2.0** Â· GPL-2.0-or-later Â· PHP 7.4+ Â· WordPress 6.5+ Â· WooCommerce required.
 
 ## Install
 
-Download the installable ZIP from this repository's Releases, then use **WordPress → Plugins → Add New → Upload Plugin**. Activate WooCommerce first. The two Tenoweb plugins work independently and can also share one SMS.ir API key.
+Download the installable ZIP from this repository's Releases, then use **WordPress â†’ Plugins â†’ Add New â†’ Upload Plugin**. Activate WooCommerce first. The two Tenoweb plugins work independently and can also share one SMS.ir API key.
 
 Build locally with `python scripts/build.py`; upload the generated ZIP from `dist/`. GitHub's automatic source ZIP includes development files and is not the recommended install package.
 
 ## Configuration and migration
 
-Open **ورود با موبایل** in the WordPress admin. Set an approved SMS.ir template ID and its parameter name (default `CODE`). Configure rate limits and logging for your traffic. Until credentials and a template are configured, WooCommerce's original login templates remain available.
+Open **ÙˆØ±ÙˆØ¯ Ø¨Ø§ Ù…ÙˆØ¨Ø§ÛŒÙ„** in the WordPress admin. Set an approved SMS.ir template ID and its parameter name (default `CODE`). Configure rate limits and logging for your traffic. Until credentials and a template are configured, WooCommerce's original login templates remain available.
 
 The plugin replaces **My Account and classic checkout** login templates. Checkout Blocks do not render this OTP form; block checkout compatibility is explicitly marked false. A password-login link remains available. The optional email requirement setting affects classic checkout only. New OTP customers have no email address, so email-dependent extensions need separate validation.
 
@@ -38,9 +38,9 @@ This release targets Persian-language stores using Iranian `09xxxxxxxxx` numbers
 
 ## Native WordPress updates
 
-Install **1.2.0 once manually** over your existing version. Keep the plugin active. Subsequent stable GitHub releases appear in **Plugins → Installed Plugins** with WordPress's normal **Update now** button and **View version details** dialog. WordPress's optional automatic-update setting remains under the administrator's control; the plugin never turns it on itself.
+Install **1.2.0 once manually** over your existing version. Keep the plugin active. Subsequent stable GitHub releases appear in **Plugins â†’ Installed Plugins** with WordPress's normal **Update now** button and **View version details** dialog. WordPress's optional automatic-update setting remains under the administrator's control; the plugin never turns it on itself.
 
-WordPress checks on its usual update schedule. Release metadata is cached for six hours (failed requests for 15 minutes). To check immediately, use **Dashboard → Updates → Check again**. An inactive plugin cannot run its embedded GitHub updater. No GitHub token or additional updater plugin is required. The site must reach api.github.com, github.com and GitHub's release download hosts; shared hosting may hit GitHub's anonymous API rate limit. Existing installs before 1.2.0 cannot discover this first updater release automatically.
+WordPress checks on its usual update schedule. Release metadata is cached for six hours (failed requests for 15 minutes). To check immediately, use **Dashboard â†’ Updates â†’ Check again**. An inactive plugin cannot run its embedded GitHub updater. No GitHub token or additional updater plugin is required. The site must reach api.github.com, github.com and GitHub's release download hosts; shared hosting may hit GitHub's anonymous API rate limit. Existing installs before 1.2.0 cannot discover this first updater release automatically.
 
 The public GitHub service receives the server IP and repository/asset requests for update discovery and downloads. SMS credentials, phone numbers and site/customer data are not included. Release notes are escaped, and packages are accepted only from this plugin's own release assets. See [WordPress's update hook](https://developer.wordpress.org/reference/hooks/update_plugins_hostname/).
 
@@ -57,6 +57,28 @@ git push origin v1.2.1
 
 The **Publish release** workflow checks the versions, runs all PHP/JavaScript tests across PHP 7.4, 8.1, 8.3, 8.4 and 8.5, builds the ZIP/update manifest/checksums, uploads them to a draft, verifies the uploads, then publishes the release. WordPress sites with the updater can then discover it. You do not create the release or upload assets manually, and no personal access token or extra secret is needed: the publishing job uses GitHub's built-in token with repository-content write permission.
 
-Only stable `vMAJOR.MINOR.PATCH` tags are accepted. A failed test or mismatched version stops publication. The pipeline tests and publishes the same commit, checks the remote tag has not moved, and never overwrites a published version. Interrupted uploads stay in a draft; rerun the workflow to replace its generated draft assets and finish. You can also use **Actions → Publish release → Run workflow**, enter an existing tag, and optionally select **dry_run** to test without publishing. The selected tag must contain the release scripts; older tags created before this automation will not work.
+Only stable `vMAJOR.MINOR.PATCH` tags are accepted. A failed test or mismatched version stops publication. The pipeline tests and publishes the same commit, checks the remote tag has not moved, and never overwrites a published version. Interrupted uploads stay in a draft; rerun the workflow to replace its generated draft assets and finish. You can also use **Actions â†’ Publish release â†’ Run workflow**, enter an existing tag, and optionally select **dry_run** to test without publishing. The selected tag must contain the release scripts; older tags created before this automation will not work.
 
 To validate packaging locally without publishing, run `python scripts/release.py --tag vVERSION --prepare-only`. GitHub Actions must be enabled and the account billing lock reported during setup must be resolved. These workflows cannot execute while GitHub refuses to start jobs. Existing public releases and website update downloads are independent of that Actions restriction.
+
+### Publishing without GitHub Actions
+
+If hosted Actions are unavailable, publish directly from your computer. After updating the plugin version, readme stable tag and changelog, **commit your changes on `main`**. Then run this in the repository:
+
+```powershell
+py -3 scripts/publish_local.py --tag v1.2.1
+```
+
+On macOS/Linux use `python3` instead of `py -3`. Choose the actual new version; do not reuse an existing release. This one command validates the versions, lints PHP, runs the installed PHP/Node.js tests and Python release tests, creates an annotated tag, atomically pushes `main` and the tag, builds/verifies assets and publishes through the GitHub API. It does not need an Actions runner. It tests your locally installed PHP version rather than the hosted PHP matrix, and records that distinction in the release notes.
+
+Requirements: Python 3, PHP, Node.js, Git, and write access to this repository. Authentication uses `GH_TOKEN`/`GITHUB_TOKEN` if supplied, otherwise an existing GitHub CLI login or Git Credential Manager entry. Tokens are never written to files or printed by the publisher. Origin must point to this repository, and the working tree must be clean. Ordinary GitHub repository/release access must remain available; this method does not remove a billing lock or override repository access restrictions.
+
+Local tags include `Tenoweb-Publisher: local`. The hosted release workflow skips automatic publication for these tags to avoid two publishers racing. Retry the same local command if an upload is interrupted; it can finish its unpublished draft and will never overwrite a public release. You can explicitly use a manual Actions dispatch if you later choose to complete a local tag on a hosted runner.
+
+To validate without signing in, pushing, tagging or publishing:
+
+```powershell
+py -3 scripts/publish_local.py --tag v1.2.0 --dry-run
+```
+
+Use the version currently declared in the plugin for a dry run. Existing WordPress update discovery continues using the same public GitHub releases regardless of which publishing method created them.
