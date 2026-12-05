@@ -1,6 +1,7 @@
 <?php
 define('ABSPATH',__DIR__);
-function add_action(...$a) {} function add_filter(...$a) {} function register_deactivation_hook(...$a) {}
+function add_action(...$a) {} function add_filter(...$a) {} function register_activation_hook(...$args) {}
+function register_deactivation_hook(...$a) {}
 function wp_parse_args($a,$b) {return array_merge($b,$a);}
 function get_option($key,$default=false) {
     if($key==='tenoweb_mobile_settings') return array('api_key'=>'test-example-key','template_id'=>123456,'logging'=>1);

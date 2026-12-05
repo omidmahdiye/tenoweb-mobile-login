@@ -2,6 +2,7 @@
 define('ABSPATH',__DIR__);
 function add_filter(...$args) {}
 function add_action(...$args) {}
+function register_activation_hook(...$args) {}
 function register_deactivation_hook(...$args) {}
 function wp_parse_args($args,$defaults) { return array_merge($defaults,$args); }
 function get_option($name,$default=false) { return $default; }

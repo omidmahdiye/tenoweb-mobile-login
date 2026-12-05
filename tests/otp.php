@@ -2,7 +2,8 @@
 define('ABSPATH',__DIR__);
 $options=array(); $sent=array();
 class TestResponse extends Exception { public $success; public $data; public function __construct($success,$data) { $this->success=$success; $this->data=$data; } }
-function add_action(...$a) {} function add_filter(...$a) {} function register_deactivation_hook(...$a) {}
+function add_action(...$a) {} function add_filter(...$a) {} function register_activation_hook(...$args) {}
+function register_deactivation_hook(...$a) {}
 function wp_parse_args($a,$b) { return array_merge($b,$a); }
 function get_option($key,$default=false) { global $options; return $options[$key]??$default; }
 function add_option($key,$value,...$a) { global $options; if(isset($options[$key])) return false; $options[$key]=$value; return true; }

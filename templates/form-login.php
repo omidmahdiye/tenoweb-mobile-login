@@ -6,9 +6,9 @@ $form_id=wp_unique_id('tenoweb-login-');
 $is_checkout_flow=function_exists('is_checkout') && is_checkout();
 $password_url=Tenoweb_Mobile_Login::password_url($is_checkout_flow);
 ?>
-<form class="woocommerce-form woocommerce-form-login login tenoweb-mobile" data-context="<?php echo $is_checkout_flow ? 'checkout' : 'account'; ?>" dir="rtl" lang="fa" novalidate aria-labelledby="<?php echo esc_attr($form_id); ?>-title">
+<form style="<?php echo esc_attr(Teno_Login_Appearance::style()); ?>" class="woocommerce-form woocommerce-form-login login tenoweb-mobile" data-context="<?php echo $is_checkout_flow ? 'checkout' : 'account'; ?>" dir="rtl" lang="fa" novalidate aria-labelledby="<?php echo esc_attr($form_id); ?>-title">
     <header class="tenoweb-login-header">
-        <span class="tenoweb-login-symbol" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 18h2"/></svg></span>
+        <?php $logo=Teno_Login_Appearance::logo(); if($logo): echo $logo; else: ?><span class="tenoweb-login-symbol" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4M11 18h2"/></svg></span><?php endif; ?>
         <ol class="tenoweb-steps" aria-label="مراحل ورود"><li aria-current="step"><span>1</span> شماره موبایل</li><li><span>2</span> تایید شماره</li></ol>
     </header>
     <h2 id="<?php echo esc_attr($form_id); ?>-title" class="tenoweb-login-title">ورود به حساب</h2>

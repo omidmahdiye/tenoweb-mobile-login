@@ -2,7 +2,8 @@
 define('ABSPATH',__DIR__);
 $mode=$argv[1]??'new'; $options=array(); $created=false; $auth=false; $hook=false;
 class WP_User { public $ID=42; public $user_login='09123456789'; public $roles=array('customer'); }
-function add_action(...$a) {} function add_filter(...$a) {} function register_deactivation_hook(...$a) {}
+function add_action(...$a) {} function add_filter(...$a) {} function register_activation_hook(...$args) {}
+function register_deactivation_hook(...$a) {}
 function wp_parse_args($a,$b) {return array_merge($b,$a);}
 function get_option($key,$default=false) {global $options; return $options[$key]??$default;}
 function update_option($key,$value,...$a) {global $options; $options[$key]=$value;}

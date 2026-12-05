@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Teno SMS Login/Signup
  * Description: Lightweight SMS.ir mobile OTP login and customer registration.
- * Version: 1.5.0
+ * Version: 1.6.0
  * Requires at least: 6.5
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -17,8 +17,10 @@ defined('ABSPATH') || exit;
 require_once __DIR__.'/includes/updater.php';
 new Tenoweb_Mobile_Login_Updater(__FILE__);
 require_once __DIR__.'/includes/admin-ui.php';
+require_once __DIR__.'/includes/settings-tools.php';
 require_once __DIR__.'/includes/admin-view.php';
 require_once __DIR__.'/includes/frontend.php';
+require_once __DIR__.'/includes/appearance.php';
 
 final class Tenoweb_Mobile_Login {
     const OPTION = 'tenoweb_mobile_settings';
@@ -26,9 +28,10 @@ final class Tenoweb_Mobile_Login {
     const OTP_LIFETIME = 600;
     const SESSION_LIFETIME = 86400;
     private $sid;
+    private $tools;
     private $response_buffer_level;
     public static function defaults() {
-        return array('api_key'=>'','template_id'=>0,'parameter'=>'CODE','digits'=>5,'resend'=>60,'window'=>3600,'phone_limit'=>5,'ip_limit'=>20,'attempts'=>5,'logging'=>0,'remove_email'=>0,'password_login'=>1,'password_signup'=>0,'login_page'=>0);
+        return array_merge(Teno_Login_Appearance::defaults(),array('api_key'=>'','template_id'=>0,'parameter'=>'CODE','digits'=>5,'resend'=>60,'window'=>3600,'phone_limit'=>5,'ip_limit'=>20,'attempts'=>5,'logging'=>0,'remove_email'=>0,'password_login'=>1,'password_signup'=>0,'login_page'=>0));
     }
     public function settings() {
         $settings=wp_parse_args(get_option(self::OPTION,array()),self::defaults());
@@ -47,6 +50,7 @@ final class Tenoweb_Mobile_Login {
     public function __construct() {
         Tenoweb_Mobile_Admin_UI::register(array(__CLASS__,'api_key'));
         new Teno_Login_Frontend($this);
+        $this->tools=new Teno_Login_Tools($this,array($this,'sanitize'));
         add_filter('woocommerce_locate_template', array($this,'template'), 99, 3);
         add_action('woocommerce_before_customer_login_form', array($this,'assets'));
         add_action('wp_enqueue_scripts', function() { if (function_exists('is_checkout') && is_checkout()) $this->assets(); });
@@ -58,14 +62,17 @@ final class Tenoweb_Mobile_Login {
             add_action('wp_ajax_tenoweb_mobile_'.$action, array($this,'ajax'));
         }
         add_action('admin_menu', array($this,'menu'));
-        add_action('admin_enqueue_scripts',function(){wp_enqueue_style('teno-login-menu',plugins_url('assets/menu.css',__FILE__),array(),'1.5.0');});
+        add_action('admin_enqueue_scripts',function(){wp_enqueue_style('teno-login-menu',plugins_url('assets/menu.css',__FILE__),array(),'1.6.0');});
         add_action('admin_init', array($this,'register_settings'));
         add_action('admin_bar_menu',array($this,'toolbar_credit'),90);
         foreach(array('admin_enqueue_scripts','wp_enqueue_scripts') as $hook) add_action($hook,function() {
-            if(current_user_can('manage_options') && is_admin_bar_showing()) wp_enqueue_style('tenoweb-sms-toolbar',plugins_url('assets/toolbar.css',__FILE__),array(),'1.5.0');
+            if(current_user_can('manage_options') && is_admin_bar_showing()) wp_enqueue_style('tenoweb-sms-toolbar',plugins_url('assets/toolbar.css',__FILE__),array(),'1.6.0');
         });
         add_action('admin_enqueue_scripts',function($hook) {
             if($hook!=='toplevel_page_tenoweb-mobile') return;
+            wp_enqueue_media();
+            wp_enqueue_script('teno-appearance',plugins_url('assets/appearance.js',__FILE__),array(),(string)filemtime(__DIR__.'/assets/appearance.js'),true);
+            wp_localize_script('teno-appearance','tenoAppearance',array('presets'=>Teno_Login_Appearance::presets()));
             wp_enqueue_style('tenoweb-mobile-admin-ui',plugins_url('assets/admin-ui.css',__FILE__),array(),(string)filemtime(__DIR__.'/assets/admin-ui.css'));
             wp_enqueue_script('tenoweb-mobile-admin-ui',plugins_url('assets/admin-ui.js',__FILE__),array(),(string)filemtime(__DIR__.'/assets/admin-ui.js'),true);
             wp_localize_script('tenoweb-mobile-admin-ui','tenowebAdminUI',array('url'=>admin_url('admin-ajax.php'),'action'=>'tenoweb_mobile_admin_connection','nonce'=>wp_create_nonce('tenoweb_mobile_admin_connection')));
@@ -305,8 +312,8 @@ final class Tenoweb_Mobile_Login {
         return __DIR__.'/templates/form-login.php';
     }
     public function assets() {
-        wp_enqueue_style('tenoweb-mobile',plugins_url('assets/login.css',__FILE__),array(),'1.5.0');
-        wp_enqueue_script('tenoweb-mobile',plugins_url('assets/login.js',__FILE__),array(),'1.5.0',true);
+        wp_enqueue_style('tenoweb-mobile',plugins_url('assets/login.css',__FILE__),array(),'1.6.0');
+        wp_enqueue_script('tenoweb-mobile',plugins_url('assets/login.js',__FILE__),array(),'1.6.0',true);
         wp_localize_script('tenoweb-mobile','tenowebMobile',array('url'=>admin_url('admin-ajax.php')));
     }
     public function menu() { add_menu_page('Teno SMS Login/Signup','Teno SMS Login/Signup','manage_options','tenoweb-mobile',array($this,'admin'),'dashicons-smartphone',56); }
@@ -328,6 +335,7 @@ final class Tenoweb_Mobile_Login {
         $out['parameter']=preg_replace('/[^a-zA-Z0-9_]/','',$input['parameter']??'CODE') ?: 'CODE';
         foreach(array('template_id'=>array(0,PHP_INT_MAX),'digits'=>array(4,8),'resend'=>array(10,3600),'window'=>array(60,86400),'phone_limit'=>array(1,100),'ip_limit'=>array(1,1000),'attempts'=>array(1,20)) as $key=>$bounds) $out[$key]=max($bounds[0],min($bounds[1],absint($input[$key]??$out[$key])));
         foreach(array('logging','remove_email','password_login','password_signup') as $key) $out[$key]=empty($input[$key]) ? 0 : 1;
+        $out=array_merge($out,Teno_Login_Appearance::clean($input));
         $out['login_page']=absint($input['login_page']??0);
         if(!$out['password_login']) $out['password_signup']=0;
         delete_transient('tenoweb_sms_credit');
@@ -359,6 +367,7 @@ final class Tenoweb_Mobile_Login {
     }
     public function admin() {
         if(!current_user_can('manage_options')) return;
+        if(isset($_GET['tools'])) {$this->tools->render();return;}
         if(isset($_POST['tenoweb_clear'])) { check_admin_referer('tenoweb_clear_logs'); delete_option('tenoweb_mobile_logs'); }
         Tenoweb_OTP_Admin_View::render($this);
     }
@@ -370,3 +379,5 @@ add_action('before_woocommerce_init',function() {
     }
 });
 register_deactivation_hook(__FILE__,function() { wp_clear_scheduled_hook('tenoweb_mobile_cleanup'); });
+
+register_activation_hook(__FILE__,array('Teno_Login_Tools','activate'));

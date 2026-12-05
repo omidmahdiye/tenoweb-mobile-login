@@ -12,6 +12,7 @@ function wc_get_checkout_url(){return 'https://shop.example/checkout/';}
 function wc_get_page_permalink($page){return 'https://shop.example/my-account/';}
 function add_action(...$args) {}
 function add_filter(...$args) {}
+function register_activation_hook(...$args) {}
 function register_deactivation_hook(...$args) {}
 function wp_parse_args($args,$defaults){return array_merge($defaults,$args);}
 function get_option($name,$default=false){return $name==='tenoweb_mobile_settings' ? array('api_key'=>'test','template_id'=>1) : $default;}

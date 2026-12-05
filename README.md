@@ -2,7 +2,7 @@
 
 SMS.ir one-time-code customer login with Persian UI and Iranian mobile-number normalization.
 
-Version **1.5.0** · GPL-2.0-or-later · PHP 7.4+ · WordPress 6.5+ · WooCommerce optional.
+Version **1.6.0** · GPL-2.0-or-later · PHP 7.4+ · WordPress 6.5+ · WooCommerce optional.
 
 ## Install
 
@@ -131,3 +131,13 @@ Exclude the configured login page, My Account and `tenoweb_auth` URLs from full-
 ## Independent dashboards
 
 Login/Signup has its own blue top-level menu, dashboard and credit item. Orders SMS has a separate teal menu/dashboard and credit item. The SMS.ir credential and cached balance remain shared when both plugins are installed; templates, policies and logs remain separate. Login settings require `manage_options`; Orders SMS settings use `manage_woocommerce`.
+
+## Setup wizard and portable settings
+
+The first single-site activation of a fresh installation opens a lightweight setup wizard. Bulk/network activation does not force a redirect. Existing installations are not interrupted during an upgrade. Use **راه‌اندازی گام‌به‌گام** in the dashboard to run setup at any time. All steps read the current saved configuration; a saved API key is represented by its saved status, never displayed. Back/Next navigation does not save anything. **فعلاً رد کردن** discards unsaved edits after confirmation; final Save applies the normal settings validation. Reactivation does not restart a skipped/completed wizard.
+
+Use **خروجی / ورود تنظیمات** to download a JSON file or import one from the same plugin. Exports omit API keys, users, logs, login-page IDs and logo attachment IDs. The destination's API key and local references are preserved. Order exports include configured team recipient numbers, so treat exported files as private configuration. Imports accept files up to 256 KiB, validate the schema and ranges, and show current/new values before confirmation. Missing top-level settings are retained; imported rule sets replace the applicable registered-status configuration. Custom order statuses must exist at the destination before importing. If settings change after preview, upload the file again instead of overwriting newer edits. Preview data expires after 15 minutes and is restricted to the current administrator. Download the current settings before importing; disabling logging retains the existing plugin behavior of deleting its stored logs.
+
+## Login appearance
+
+Open **ظاهر فرم** in settings or in the wizard. Choose Blue, Jade, Graphite or Plum, then optionally customize accent/text/help/background/border colors, maximum width (320–560 px), corner radius (0–28 px), local Vazirmatn/system font, shadow and a logo from the media library. Presets update the color palette while preserving layout/logo choices. The preview updates without sending SMS and reports insufficient text/button contrast. Save to apply the appearance consistently to SMS, password, signup and recovery screens. Forms shrink to the available mobile width. Theme settings contain no arbitrary CSS or scripts; appearance variables are applied inline, so custom stylesheet overrides may need higher priority. Logos and selected login pages are site-specific and intentionally excluded from portable exports.

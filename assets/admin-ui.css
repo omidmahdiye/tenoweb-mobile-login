@@ -1338,3 +1338,199 @@
         font-size: 14px;
     }
 }
+
+.tw-tools-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 20px;
+}
+.tw-wizard {
+    background: white;
+    border: 1px solid var(--tw-line);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    scroll-margin-top: 48px;
+}
+.tw-wizard h2 {
+    font-size: 22px;
+    margin: 0;
+}
+.tw-wizard p {
+    color: var(--tw-muted);
+    margin: 8px 0;
+}
+.tw-wizard-progress {
+    font-variant-numeric: tabular-nums;
+    color: var(--tw-blue);
+    font-weight: 700;
+    margin: 16px 0 8px;
+}
+.tw-wizard-steps {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 0;
+    list-style: none;
+    margin: 0 0 20px;
+}
+.tw-wizard-steps li {
+    padding: 6px 10px;
+    border-bottom: 2px solid var(--tw-line);
+    font-size: 12px;
+}
+.tw-wizard-steps [aria-current="step"] {
+    color: var(--tw-blue);
+    border-color: var(--tw-blue);
+    font-weight: 700;
+}
+.tw-app.is-wizard .tw-rail,
+.tw-app.is-wizard .tw-summary,
+.tw-app.is-wizard .tw-page-heading,
+.tw-app.is-wizard .tw-tools-links,
+.tw-app.is-wizard .tw-savebar {
+    display: none;
+}
+.tw-app.is-wizard .tw-workspace {
+    grid-template-columns: 1fr;
+}
+.tw-app.is-wizard .tw-main {
+    max-width: 1100px;
+    width: 100%;
+    margin: auto;
+}
+.tw-import-value {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    direction: ltr;
+    max-height: 300px;
+    overflow: auto;
+    min-width: 120px;
+    max-width: 440px;
+    font: 12px/1.7 monospace;
+}
+.tw-app input[type="file"] {
+    max-width: 100%;
+}
+@media (max-width: 600px) {
+    .tw-wizard {
+        padding: 18px;
+    }
+    .tw-wizard-steps li {
+        font-size: 11px;
+        padding: 4px;
+    }
+    .tw-wizard .tw-actions {
+        flex-wrap: wrap;
+    }
+    .tw-wizard .tw-button {
+        min-height: 44px;
+    }
+}
+
+.tw-theme-presets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.tw-app .tw-theme-preset {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: white;
+    border: 1px solid var(--tw-line);
+    border-radius: 10px;
+    padding: 14px;
+    font: inherit;
+    cursor: pointer;
+    color: var(--tw-ink);
+}
+.tw-theme-preset span {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--preset);
+    flex-shrink: 0;
+}
+.tw-app .tw-theme-preset[aria-pressed="true"] {
+    border: 2px solid var(--tw-blue);
+    padding: 13px;
+}
+.tw-app input[type="color"] {
+    height: 44px;
+    padding: 4px;
+    cursor: pointer;
+    min-width: 80px;
+}
+.tw-login-preview {
+    margin: 24px auto;
+    padding: 24px;
+    background: var(--preview-surface);
+    border: 1px solid var(--preview-border);
+    color: var(--preview-ink);
+    width: 100%;
+    box-sizing: border-box;
+}
+.tw-login-preview h3 {
+    font-size: 23px;
+    margin: 0 0 8px;
+    color: var(--preview-ink);
+}
+.tw-login-preview p {
+    color: var(--preview-muted);
+    font-size: 12px;
+    margin: 0 0 20px;
+}
+.tw-login-preview strong {
+    display: block;
+    color: var(--preview-ink);
+    font-size: 13px;
+    margin: 20px 0 8px;
+}
+.tw-preview-input {
+    border: 1px solid var(--preview-border);
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 16px;
+    color: var(--preview-ink);
+}
+.tw-preview-action {
+    display: block;
+    text-align: center;
+    padding: 14px;
+    background: var(--preview-accent);
+    color: white;
+    margin: 20px 0;
+    border-radius: 10px;
+    font-weight: 600;
+}
+.tw-login-preview img {
+    max-width: 150px;
+    max-height: 60px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    margin-bottom: 20px;
+}
+@media (max-width: 700px) {
+    .tw-theme-presets {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.tw-wizard-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 24px;
+    padding: 16px;
+    background: white;
+    border: 1px solid var(--tw-line);
+    border-radius: 12px;
+    position: sticky;
+    bottom: 16px;
+    z-index: 3;
+}

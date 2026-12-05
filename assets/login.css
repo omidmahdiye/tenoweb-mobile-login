@@ -17,16 +17,16 @@ form.tenoweb-mobile,
 .woocommerce form.woocommerce-form-login.tenoweb-mobile {
     box-sizing: border-box;
     width: 100%;
-    max-width: 460px;
+    max-width: var(--tenoweb-login-width, 460px);
     margin: 32px auto;
     padding: 32px;
     border: 1px solid var(--tenoweb-login-border);
-    border-radius: 20px;
+    border-radius: var(--tenoweb-login-radius, 20px);
     background: var(--tenoweb-login-surface);
-    box-shadow: 0 12px 40px rgb(21 44 75 / 5%);
+    box-shadow: var(--tenoweb-login-shadow, 0 12px 40px rgb(21 44 75 / 5%));
     color: var(--tenoweb-login-ink);
     font:
-        400 14px/1.85 TenowebLogin,
+        400 14px/1.85 var(--tenoweb-login-font, TenowebLogin),
         Tahoma,
         sans-serif;
     text-align: right;
@@ -113,7 +113,7 @@ form.tenoweb-mobile .tenoweb-login-description {
 form.tenoweb-mobile .tenoweb-field-label {
     display: block;
     font:
-        600 13px/1.8 TenowebLogin,
+        600 13px/1.8 var(--tenoweb-login-font, TenowebLogin),
         Tahoma,
         sans-serif;
     margin: 0 0 9px;
@@ -140,7 +140,7 @@ form.tenoweb-mobile
     box-shadow: none;
     color: var(--tenoweb-login-ink);
     font:
-        500 18px/1.5 TenowebLogin,
+        500 18px/1.5 var(--tenoweb-login-font, TenowebLogin),
         Tahoma,
         sans-serif;
     letter-spacing: 0.06em;
@@ -206,7 +206,7 @@ form.tenoweb-mobile button {
     box-shadow: none;
     color: var(--tenoweb-login-accent);
     font:
-        600 12px/1.8 TenowebLogin,
+        600 12px/1.8 var(--tenoweb-login-font, TenowebLogin),
         Tahoma,
         sans-serif;
     letter-spacing: 0;
@@ -374,7 +374,7 @@ form.tenoweb-mobile .tenoweb-spinner {
     .woocommerce form.woocommerce-form-login.tenoweb-mobile {
         margin: 16px auto;
         padding: 24px 20px;
-        border-radius: 16px;
+        border-radius: min(var(--tenoweb-login-radius, 20px), 16px);
         box-shadow: none;
     }
     form.tenoweb-mobile .tenoweb-login-header {
@@ -509,7 +509,7 @@ form.tenoweb-password .tenoweb-password-recovery {
 }
 .teno-auth-home {
     font:
-        600 18px/1.8 TenowebLogin,
+        600 18px/1.8 var(--tenoweb-login-font, TenowebLogin),
         Tahoma,
         sans-serif;
     color: #23395a;
@@ -517,11 +517,34 @@ form.tenoweb-password .tenoweb-password-recovery {
 }
 .tenoweb-account {
     font:
-        16px/1.8 TenowebLogin,
+        16px/1.8 var(--tenoweb-login-font, TenowebLogin),
         Tahoma,
         sans-serif;
     background: white;
     padding: 32px;
-    border-radius: 16px;
+    border-radius: min(var(--tenoweb-login-radius, 20px), 16px);
     text-align: center;
+}
+
+form.tenoweb-mobile .teno-login-logo {
+    max-width: 150px;
+    max-height: 60px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+form.tenoweb-mobile .tenoweb-login-header {
+    flex-wrap: wrap;
+}
+form.tenoweb-mobile .tenoweb-login-symbol {
+    background: color-mix(
+        in srgb,
+        var(--tenoweb-login-accent) 9%,
+        var(--tenoweb-login-surface)
+    );
+}
+form.tenoweb-mobile input:focus {
+    box-shadow: 0 0 0 3px
+        color-mix(in srgb, var(--tenoweb-login-accent) 15%, transparent);
 }

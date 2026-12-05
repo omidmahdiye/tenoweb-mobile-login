@@ -4,7 +4,8 @@ $options=array(
     'tenoweb_mobile_settings'=>array('api_key'=>'legacy-mobile-key'),
     'tenoweb_order_sms_settings'=>array('api_key'=>'legacy-order-key'),
 );
-function add_action(...$a) {} function add_filter(...$a) {} function register_deactivation_hook(...$a) {}
+function add_action(...$a) {} function add_filter(...$a) {} function register_activation_hook(...$args) {}
+function register_deactivation_hook(...$a) {}
 function wp_parse_args($a,$b) {return array_merge($b,$a);}
 function get_option($key,$default=false) {global $options;return $options[$key]??$default;}
 function update_option($key,$value,$autoload=null) {global $options;$options[$key]=$value;}

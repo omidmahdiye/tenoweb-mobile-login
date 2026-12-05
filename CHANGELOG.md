@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0 — 2026-12-05
+
+- Add a lightweight first-activation setup wizard with Skip, repeat setup from the dashboard, current-setting prefills and save-only-at-finish behavior.
+- Add validated JSON settings export/import with credential/local-reference exclusion, preview confirmation, stale-preview rejection, per-user expiring previews, nonce and capability checks.
+- Add four login themes, custom colors, width, radius, font, shadow and media-library logo settings with live preview and contrast feedback.
+- Apply appearance settings consistently to SMS, password, signup and recovery forms; keep mobile layouts responsive.
+
 ## 1.5.0 — 2026-12-05
 
 - Remove the WooCommerce requirement; support verified subscriber SMS signup/login on plain WordPress, a built-in login page and the [teno_sms_login] shortcode.

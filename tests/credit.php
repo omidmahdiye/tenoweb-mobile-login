@@ -2,7 +2,8 @@
 define('ABSPATH',__DIR__);
 $cache=false;$calls=0;$allowed=true;
 class WP_Error {public function __construct(...$a) {}}
-function add_action(...$a) {} function add_filter(...$a) {} function register_deactivation_hook(...$a) {}
+function add_action(...$a) {} function add_filter(...$a) {} function register_activation_hook(...$args) {}
+function register_deactivation_hook(...$a) {}
 function wp_parse_args($a,$b) {return array_merge($b,$a);}
 function get_option($key,$default=false) {return $key==='tenoweb_mobile_settings'?array('api_key'=>'test-key'):$default;}
 function delete_option(...$args) {}

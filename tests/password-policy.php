@@ -1,7 +1,8 @@
 <?php
 define('ABSPATH',__DIR__);
 $settings=array('password_login'=>0,'password_signup'=>0);$options=array();
-function add_action(...$a){} function add_filter(...$a){} function register_deactivation_hook(...$a){}
+function add_action(...$a){} function add_filter(...$a){} function register_activation_hook(...$args) {}
+function register_deactivation_hook(...$a){}
 function get_option($key,$default=false){return $key==='tenoweb_mobile_settings' ? $GLOBALS['settings'] : ($GLOBALS['options'][$key]??$default);}
 function add_option($key,$value,...$a){if(isset($GLOBALS['options'][$key]))return false;$GLOBALS['options'][$key]=$value;return true;}
 function update_option($key,$value,...$a){$GLOBALS['options'][$key]=$value;}
