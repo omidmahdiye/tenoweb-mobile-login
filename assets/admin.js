@@ -54,7 +54,7 @@
                 event.returnValue = "";
             }
         });
-        form.querySelector(".tenoweb-otp-reveal").addEventListener(
+        form.querySelector(".tenoweb-otp-reveal")?.addEventListener(
             "click",
             (event) => {
                 const input = document.getElementById("tenoweb-api_key");

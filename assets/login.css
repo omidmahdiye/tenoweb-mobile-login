@@ -222,9 +222,9 @@ form.tenoweb-mobile button::before,
 form.tenoweb-mobile button::after {
     content: none;
 }
-form.tenoweb-mobile button:hover {
-    background: #edf2ff;
-    color: var(--tenoweb-login-accent);
+form.tenoweb-mobile button:hover:not(:disabled) {
+    background: color-mix(in srgb,var(--tenoweb-login-surface) 96%,var(--tenoweb-login-ink));
+    color: var(--tenoweb-login-link,var(--tenoweb-login-accent));
 }
 form.tenoweb-mobile button:disabled {
     opacity: 0.55;
@@ -243,10 +243,10 @@ form.tenoweb-mobile button.tenoweb-primary {
     font-weight: 650;
 }
 form.tenoweb-mobile button.tenoweb-primary:hover:not(:disabled) {
-    filter: brightness(0.93);
+    filter: none;
 }
 form.tenoweb-mobile :is(button, a):focus-visible {
-    outline: 3px solid #9aafff;
+    outline: 3px solid var(--tenoweb-login-link,var(--tenoweb-login-accent));
     outline-offset: 3px;
 }
 form.tenoweb-mobile .tenoweb-signup-note,
@@ -555,9 +555,10 @@ form.tenoweb-mobile .tenoweb-login-description {font-size:13px;line-height:1.9}
 form.tenoweb-mobile input:not([type=checkbox]):not([type=hidden]) {background:color-mix(in srgb,var(--tenoweb-login-surface) 96%,var(--tenoweb-login-ink));border-color:var(--tenoweb-login-border);border-radius:12px;min-height:54px}
 form.tenoweb-mobile input:disabled {background:color-mix(in srgb,var(--tenoweb-login-surface) 90%,var(--tenoweb-login-ink))}
 form.tenoweb-mobile .tenoweb-primary {border-radius:12px;min-height:52px;font-weight:650;box-shadow:0 4px 12px color-mix(in srgb,var(--tenoweb-login-accent) 15%,transparent)}
-form.tenoweb-mobile .tenoweb-primary:hover:not(:disabled) {filter:brightness(1.08);background:var(--tenoweb-login-accent)}
+form.tenoweb-mobile button.tenoweb-primary:hover:not(:disabled) {filter:none;background:color-mix(in srgb,var(--tenoweb-login-accent) 88%,#000);color:#fff}
+form.tenoweb-mobile button.tenoweb-primary:active:not(:disabled) {background:color-mix(in srgb,var(--tenoweb-login-accent) 76%,#000);color:#fff}
 form.tenoweb-mobile :is(a,.tenoweb-edit,.tenoweb-resend,.tenoweb-retry) {color:var(--tenoweb-login-link,var(--tenoweb-login-accent))}
-form.tenoweb-mobile .tenoweb-edit:hover,form.tenoweb-mobile .tenoweb-resend:hover {background:color-mix(in srgb,var(--tenoweb-login-accent) 12%,var(--tenoweb-login-surface))}
+form.tenoweb-mobile .tenoweb-edit:hover:not(:disabled),form.tenoweb-mobile .tenoweb-resend:hover:not(:disabled) {background:color-mix(in srgb,var(--tenoweb-login-surface) 96%,var(--tenoweb-login-ink))}
 form.tenoweb-mobile .tenoweb-recipient {background:color-mix(in srgb,var(--tenoweb-login-surface) 94%,var(--tenoweb-login-ink));border-color:var(--tenoweb-login-border);border-radius:12px}
 form.tenoweb-mobile .tenoweb-status {background:color-mix(in srgb,var(--tenoweb-login-accent) 10%,var(--tenoweb-login-surface));border-color:var(--tenoweb-login-border);color:var(--tenoweb-login-ink)}
 form.tenoweb-mobile .tenoweb-status[data-type=error],form.tenoweb-mobile .tenoweb-no-script {background:color-mix(in srgb,var(--tenoweb-login-error) 8%,var(--tenoweb-login-surface));color:var(--tenoweb-login-error);border-color:var(--tenoweb-login-border)}

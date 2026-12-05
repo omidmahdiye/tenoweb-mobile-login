@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ورود پیامکی تنو
  * Description: ورود و ثبت‌نام با پیامک؛ با پشتیبانی از SMS.ir و ووکامرس اختیاری.
- * Version: 1.8.0
+ * Version: 1.8.1
  * Requires at least: 6.5
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -66,11 +66,11 @@ final class Tenoweb_Mobile_Login {
             add_action('wp_ajax_tenoweb_mobile_'.$action, array($this,'ajax'));
         }
         add_action('admin_menu', array($this,'menu'));
-        add_action('admin_enqueue_scripts',function(){wp_enqueue_style('teno-login-menu',plugins_url('assets/menu.css',__FILE__),array(),'1.8.0');});
+        add_action('admin_enqueue_scripts',function(){wp_enqueue_style('teno-login-menu',plugins_url('assets/menu.css',__FILE__),array(),'1.8.1');});
         add_action('admin_init', array($this,'register_settings'));
         add_action('admin_bar_menu',array($this,'toolbar_credit'),90);
         foreach(array('admin_enqueue_scripts','wp_enqueue_scripts') as $hook) add_action($hook,function() {
-            if(current_user_can('manage_options') && is_admin_bar_showing()) wp_enqueue_style('tenoweb-sms-toolbar',plugins_url('assets/toolbar.css',__FILE__),array(),'1.8.0');
+            if(current_user_can('manage_options') && is_admin_bar_showing()) wp_enqueue_style('tenoweb-sms-toolbar',plugins_url('assets/toolbar.css',__FILE__),array(),'1.8.1');
         });
         add_action('admin_enqueue_scripts',function($hook) {
             if($hook!=='toplevel_page_tenoweb-mobile') return;
@@ -78,7 +78,8 @@ final class Tenoweb_Mobile_Login {
             wp_enqueue_script('teno-appearance',plugins_url('assets/appearance.js',__FILE__),array(),(string)filemtime(__DIR__.'/assets/appearance.js'),true);
             wp_localize_script('teno-appearance','tenoAppearance',array('presets'=>Teno_Login_Appearance::presets()));
             wp_enqueue_style('tenoweb-mobile-admin-ui',plugins_url('assets/admin-ui.css',__FILE__),array(),(string)filemtime(__DIR__.'/assets/admin-ui.css'));
-            wp_enqueue_script('tenoweb-mobile-admin-ui',plugins_url('assets/admin-ui.js',__FILE__),array(),(string)filemtime(__DIR__.'/assets/admin-ui.js'),true);
+            wp_enqueue_script('tenoweb-mobile-admin-controls',plugins_url('assets/admin-controls.js',__FILE__),array(),(string)filemtime(__DIR__.'/assets/admin-controls.js'),true);
+            wp_enqueue_script('tenoweb-mobile-admin-ui',plugins_url('assets/admin-ui.js',__FILE__),array('tenoweb-mobile-admin-controls'),(string)filemtime(__DIR__.'/assets/admin-ui.js'),true);
             wp_localize_script('tenoweb-mobile-admin-ui','tenowebAdminUI',array('url'=>admin_url('admin-ajax.php'),'action'=>'tenoweb_mobile_admin_connection','nonce'=>wp_create_nonce('tenoweb_mobile_admin_connection')));
             wp_enqueue_script('tenoweb-otp-admin',plugins_url('assets/admin.js',__FILE__),array('tenoweb-mobile-admin-ui'),(string)filemtime(__DIR__.'/assets/admin.js'),true);
         });
@@ -356,7 +357,7 @@ final class Tenoweb_Mobile_Login {
         return __DIR__.'/templates/form-login.php';
     }
     public function assets() {
-        wp_enqueue_style('tenoweb-mobile',plugins_url('assets/login.css',__FILE__),array(),'1.8.0');
+        wp_enqueue_style('tenoweb-mobile',plugins_url('assets/login.css',__FILE__),array(),'1.8.1');
         wp_enqueue_script('tenoweb-mobile',plugins_url('assets/login.js',__FILE__),array(),(string)filemtime(__DIR__.'/assets/login.js'),true);
         wp_localize_script('tenoweb-mobile','tenowebMobile',array('url'=>admin_url('admin-ajax.php')));
     }
@@ -407,7 +408,7 @@ final class Tenoweb_Mobile_Login {
         if(!current_user_can('manage_options')) return;
         $credit=$this->settings()['api_key'] ? $this->credit_value() : null;
         $label=$credit===null ? 'تنظیم نشده' : (is_wp_error($credit) ? 'نامشخص' : self::format_credit($credit));
-        $bar->add_node(array('id'=>'tenoweb-login-credit','parent'=>'top-secondary','title'=>esc_html('ورود پیامکی تنو: '.$label),'href'=>admin_url('admin.php?page=tenoweb-mobile'),'meta'=>array('title'=>'شارژ پنل SMS.ir — تنظیمات ورود با موبایل')));
+        $bar->add_node(array('id'=>'tenoweb-login-credit','parent'=>'top-secondary','title'=>esc_html('شارژ ورود پیامکی: '.$label),'href'=>admin_url('admin.php?page=tenoweb-mobile'),'meta'=>array('title'=>'شارژ پنل SMS.ir — تنظیمات ورود با موبایل')));
     }
     public function credit() {
         if(!current_user_can('manage_options')) return;
