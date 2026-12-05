@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 — 2026-12-05
+
+- Add native WordPress update notices, version details and installable packages from stable GitHub releases.
+- Cache release metadata, validate version/requirements and repository asset URLs, and support manual Check again.
+- Generate release manifests and document the one-time updater installation and future publishing process.
+
 ## 1.1.0 — 2026-12-05
 
 - Store keyed OTP hashes, rotate on resend without resetting attempts, expire abandoned sessions and rate-limit session creation.
