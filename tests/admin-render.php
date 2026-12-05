@@ -16,6 +16,7 @@ function current_user_can($cap) {return true;}
 function get_transient($key) {return array('value'=>2500);}
 function is_wp_error($value) {return false;}
 function settings_errors() {} function settings_fields($group) {} function wp_nonce_field($action) {}
+function plugins_url($path,$file=''){return $path;}
 function admin_url($path) {return '/'.$path;}
 function esc_attr($value) {return htmlspecialchars((string)$value,ENT_QUOTES,'UTF-8');}
 function esc_html($value) {return esc_attr($value);} function esc_url($value) {return esc_attr($value);}
@@ -27,7 +28,7 @@ $plugin=new Tenoweb_Mobile_Login();
 $base='<!doctype html><html lang="fa" dir="rtl"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px Tahoma,Arial;background:#f0f0f1;margin:24px}input,select,button{box-sizing:border-box;font:inherit;border:1px solid #8c8f94;border-radius:3px;padding:8px}button{cursor:pointer;background:#f6f7f7;color:#2271b1}.button-primary{background:#2271b1;color:white}table{width:100%;border-collapse:collapse}h1,h2{line-height:1.5}</style><link rel="stylesheet" href="../assets/admin-ui.css">';
 foreach(array('settings','logs') as $tab) {
     $_GET['tab']=$tab;ob_start();$plugin->admin();$html=ob_get_clean();
-    if(strpos($html,'Tenoweb | SMS.ir')===false) throw new RuntimeException('Tenoweb brand missing from settings UI');
+    if(strpos($html,'tw-brand-logo')===false) throw new RuntimeException('Tenoweb brand missing from settings UI');
     if(preg_match('/class="[^"]*\b(wrap|widefat|button-primary|description)\b/',$html)) throw new RuntimeException('WordPress presentation class leaked');
     if($tab==='settings') {
         foreach(array_keys(Tenoweb_Mobile_Login::defaults()) as $key) if(substr_count($html,'name="tenoweb_mobile_settings['.$key.']"')!==1) throw new RuntimeException('Missing or duplicate setting: '.$key);
