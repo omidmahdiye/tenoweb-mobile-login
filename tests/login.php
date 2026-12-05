@@ -15,7 +15,7 @@ function wp_cache_delete(...$a) {}
 function get_users($a) {global $mode; if($a['meta_key']!=='tenoweb_verified_mobile') throw new RuntimeException('Unsafe identity lookup'); if($mode==='duplicate') return array(new WP_User(),new WP_User()); if($mode==='privileged') { $u=new WP_User(); $u->roles=array('administrator'); return array($u); } return $mode==='existing' ? array(new WP_User()) : array();} function user_can(...$a) {return false;}
 function wp_generate_password(...$a) {return 'test-random-password';}
 function is_wp_error($v) {return false;}
-function wp_insert_user($data) {global $created; $created=true; return 42;}
+function wp_insert_user($data) {global $created,$mode; if($data['role']!==($mode==='standalone' ? 'subscriber' : 'customer'))throw new RuntimeException('Unsafe signup role');$created=true; return 42;}
 function update_user_meta(...$a) {}
 function get_user_meta(...$a) {return false;}
 function delete_user_meta(...$a) {}
@@ -26,20 +26,24 @@ function do_action($name,...$args) {
         if($mode==='error') throw new TypeError('Simulated incompatible extension');
         if($mode==='warning') echo '<p>Unexpected plugin output</p>';
     }
-    if($name==='wp_login') {if(!WC()->session) throw new Error('Session missing'); $hook=true;}
+    if($name==='wp_login') {if(function_exists('WC') && !WC()->session) throw new Error('Session missing'); $hook=true;}
 }
 class TestSession {public function init_session_cookie() {} public function set_customer_session_cookie($v) {}}
 class TestWoo { public $session; public function initialize_session() {$this->session=new TestSession();} }
-function WC() {static $woo; return $woo??($woo=new TestWoo());}
+if($mode!=='standalone') {function WC() {static $woo; return $woo??($woo=new TestWoo());}}
+function wp_set_current_user($id) {}
+function wp_set_auth_cookie(...$args) {$GLOBALS['auth']=true;}
+function add_query_arg($args,$url){return $url.'?'.http_build_query($args);}
 function wc_set_customer_auth_cookie($id) {global $auth; $auth=true; WC()->session->init_session_cookie();}
-function wc_get_page_permalink($name) {return 'https://shop.example/my-account/';}
+function home_url($path='') {return 'https://shop.example/';}
+if($mode!=='standalone'){function wc_get_page_permalink($name) {return 'https://shop.example/my-account/';}}
 function wc_get_checkout_url() {return 'https://shop.example/checkout/';}
 function apply_filters($hook,$value,...$args) {return $value;}
 function wp_validate_redirect($url,$fallback) {return $url;}
 function wp_send_json_success($data) {
     global $auth,$hook,$options,$state_key,$mode;
     if(!$auth || !$hook || isset($options[$state_key]) || ob_get_level()!==0) {fwrite(STDERR,'Login assertion failed'); exit(1);}
-    $expected=$mode==='checkout' ? 'https://shop.example/checkout/' : 'https://shop.example/my-account/';
+    $expected=$mode==='standalone' ? 'https://shop.example/?tenoweb_auth=1' : ($mode==='checkout' ? 'https://shop.example/checkout/' : 'https://shop.example/my-account/');
     if($data['redirect']!==$expected) {fwrite(STDERR,'Unexpected login destination');exit(1);}
     echo $mode." login passed\n"; exit(0);
 }

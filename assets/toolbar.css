@@ -1,6 +1,6 @@
-#wpadminbar #wp-admin-bar-tenoweb-sms-credit{display:block!important}
-#wpadminbar #wp-admin-bar-tenoweb-sms-credit>.ab-item{white-space:nowrap;direction:rtl}
+#wpadminbar #wp-admin-bar-tenoweb-login-credit{display:block!important}
+#wpadminbar #wp-admin-bar-tenoweb-login-credit>.ab-item{white-space:nowrap;direction:rtl}
 @media screen and (max-width:782px){
-  #wpadminbar #wp-admin-bar-tenoweb-sms-credit{display:block!important}
-  #wpadminbar #wp-admin-bar-tenoweb-sms-credit>.ab-item{display:block!important;font-size:12px;line-height:46px;height:46px;padding:0 7px;width:auto;min-width:0}
+  #wpadminbar #wp-admin-bar-tenoweb-login-credit{display:block!important}
+  #wpadminbar #wp-admin-bar-tenoweb-login-credit>.ab-item{display:block!important;font-size:12px;line-height:46px;height:46px;padding:0 7px;width:auto;min-width:0}
 }

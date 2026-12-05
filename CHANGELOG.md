@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.0 — 2026-12-05
+
+- Remove the WooCommerce requirement; support verified subscriber SMS signup/login on plain WordPress, a built-in login page and the [teno_sms_login] shortcode.
+- Add optional password login, email signup, forgot/reset password and protected logout through WordPress primitives with matching mobile UI.
+- Enforce customer password/registration policies server-side while preserving administrative access; keep password login enabled on upgrade and email signup opt-in.
+- Add browser-bound CSRF protection, per-IP/identity limits, concurrency locks, safe redirects, generic recovery responses and low-privilege signup roles.
+- Preserve WooCommerce My Account, classic-checkout cart/returns and login validation hooks; prevent reset-link conflicts with WooCommerce.
+- Give Teno SMS Login/Signup its own blue menu/dashboard, toolbar item and credit widget, separate from Orders SMS.
+- Verify WooCommerce and standalone SMS/password/signup/reset flows, policy enforcement, single-use reset links, shortcode/logout and responsive dashboards.
+
 ## 1.4.1 — 2026-12-05
 
 - Route customer password login to WooCommerce My Account instead of wp-login.php, including sites using a hidden admin login URL.

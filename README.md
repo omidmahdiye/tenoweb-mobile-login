@@ -1,12 +1,12 @@
-# Tenoweb Mobile Login for WooCommerce
+# Teno SMS Login/Signup
 
 SMS.ir one-time-code customer login with Persian UI and Iranian mobile-number normalization.
 
-Version **1.4.1** · GPL-2.0-or-later · PHP 7.4+ · WordPress 6.5+ · WooCommerce required.
+Version **1.5.0** · GPL-2.0-or-later · PHP 7.4+ · WordPress 6.5+ · WooCommerce optional.
 
 ## Install
 
-The customer form uses a responsive Persian RTL layout with English digits, a single SMS-autofill code field, clear validation, expiry/resend countdowns and connection recovery. Verification submits automatically when the code is complete; the explicit submit button also supports retry. Password login stays available. Classic-checkout logins return to checkout; My Account logins return to My Account unless the existing redirect filter overrides the destination.
+The customer form uses a responsive Persian RTL layout with English digits, a single SMS-autofill code field, clear validation, expiry/resend countdowns and connection recovery. Verification submits automatically when the code is complete; the explicit submit button also supports retry. Password login is configurable. Classic-checkout logins return to checkout; My Account logins return to My Account unless the existing redirect filter overrides the destination.
 
 Styles are scoped to `form.tenoweb-mobile`. The bundled font is served locally. To match a store's brand, add CSS such as:
 
@@ -20,21 +20,21 @@ Styles are scoped to `form.tenoweb-mobile`. The bundled font is served locally. 
 
 The page's surrounding header, title and layout still come from the active theme. The OTP form continues to support My Account and classic checkout; this release does not add Checkout Blocks support.
 
-Download the installable ZIP from this repository's Releases, then use **WordPress → Plugins → Add New → Upload Plugin**. Activate WooCommerce first. The two Tenoweb plugins work independently and can also share one SMS.ir API key.
+Download the installable ZIP from this repository's Releases, then use **WordPress → Plugins → Add New → Upload Plugin**. WooCommerce is optional for Login/Signup. The two Tenoweb plugins work independently and can also share one SMS.ir API key.
 
 Build locally with `python scripts/build.py`; upload the generated ZIP from `dist/`. GitHub's automatic source ZIP includes development files and is not the recommended install package.
 
 ## Configuration and migration
 
-Open **Tenoweb → ورود با موبایل** in the WordPress admin. Set an approved SMS.ir template ID and its parameter name (default `CODE`). Configure rate limits and logging for your traffic. Until credentials and a template are configured, WooCommerce's original login templates remain available.
+Open **Teno SMS Login/Signup** in the WordPress admin. Set an approved SMS.ir template ID and its parameter name (default `CODE`). Configure rate limits and logging for your traffic. The SMS form needs the API key and an approved template. Password settings are independent of SMS credentials.
 
-The plugin replaces **My Account and classic checkout** login templates. Checkout Blocks do not render this OTP form; block checkout compatibility is explicitly marked false. A password-login link remains available. The optional email requirement setting affects classic checkout only. New OTP customers have no email address, so email-dependent extensions need separate validation.
+The plugin replaces **My Account and classic checkout** login templates. Checkout Blocks do not render this OTP form; block checkout compatibility is explicitly marked false. The password-login link is shown only when enabled. The optional email requirement setting affects classic checkout only. New OTP customers have no email address, so email-dependent extensions need separate validation.
 
-Version 1.1.0 resolves existing accounts only through `tenoweb_verified_mobile`. It never authenticates an account from editable `billing_phone` data. Accounts successfully verified by version 1.0.0 already have this metadata. Other existing customers must use password login; an administrator may link a phone only after independently verifying ownership and checking for duplicate links. No bulk migration from billing details is performed. Privileged and non-customer accounts cannot use OTP login.
+Version 1.1.0 resolves existing accounts only through `tenoweb_verified_mobile`. It never authenticates an account from editable `billing_phone` data. Accounts successfully verified by version 1.0.0 already have this metadata. Other existing customers must use password login; an administrator may link a phone only after independently verifying ownership and checking for duplicate links. No bulk migration from billing details is performed. OTP login is restricted to non-privileged customer/subscriber accounts.
 
 Upgrading invalidates pending plaintext OTPs from 1.0.0: request a fresh code. Codes rotate on resend, while the original ten-minute expiry and attempt count are retained. Only an HMAC hash is stored. Sessions expire after 24 hours; new sessions are limited to 100 per direct client IP per hour. Up to 20 active numbers are retained per session. Successful login consumes the session before authentication hooks.
 
-`tenoweb_mobile_login_redirect` filters the successful login destination; WordPress validates the URL and falls back to My Account. Verified phone metadata, WordPress users and authentication sessions are preserved on uninstall; administrators should remove customer personal data through their account/privacy workflows.
+`tenoweb_mobile_login_redirect` filters the successful login destination; WordPress validates the URL and falls back to the configured account/login page. Verified phone metadata, WordPress users and authentication sessions are preserved on uninstall; administrators should remove customer personal data through their account/privacy workflows.
 
 ## Credentials and privacy
 
@@ -113,4 +113,21 @@ The mobile panel includes code-length preview and editable rate-limit presets. T
 
 Older updaters cleared their metadata cache after WordPress checked plugins. If Check again shows nothing, wait at least one minute on the Updates screen and click it again. If the update remains unavailable, upload the latest installable ZIP through Plugins → Add New → Upload Plugin and choose to replace the installed version. Do not delete the plugin first. Version 1.3.1 fixes the manual-check ordering for future updates. Host access to WordPress.org and GitHub is still required for online update discovery.
 
-Customer password login stays on WooCommerce My Account (`tenoweb_login=password`); recovery uses the WooCommerce lost-password endpoint. The plugin does not link customers to `wp-login.php` or require revealing a hidden administrative login URL. Password submissions use WooCommerce's normal authentication handler and login-form extension hooks.
+
+## Authentication settings and standalone use
+
+Open **Teno SMS Login/Signup → تجربه ورود**:
+
+- **ورود و بازیابی با رمز عبور** controls customer/subscriber password authentication and password recovery. It defaults to enabled to preserve existing installations. Turning it off hides the forms and rejects password authentication and reset requests server-side, including standard WordPress/WooCommerce customer login. Existing sessions are not revoked. Administrative/editorial accounts retain their normal WordPress login; this customer form never authenticates privileged accounts.
+- **ثبت‌نام با ایمیل و رمز عبور** is off by default and requires password login. The user supplies a username and email, receives a WordPress reset link, then chooses a password of at least 12 characters. New accounts use the `subscriber` role without WooCommerce or `customer` with it, never the site's configurable default role. Turning it off rejects standard registration hooks as well as this signup form; SMS signup remains available.
+- **برگه ورود اختصاصی** optionally selects a published page containing `[teno_sms_login]`. Otherwise the plugin uses WooCommerce My Account when available, or its built-in `/?tenoweb_auth=1` page. The dashboard provides the actual link. Do not select a page without the shortcode.
+
+The built-in page and shortcode provide SMS login/signup, optional password login/signup, recovery, new-password entry and signed-in/logout states. No WooCommerce classes or functions are required for these standalone flows. WooCommerce integration retains My Account, classic checkout returns and carts. Orders SMS remains a WooCommerce plugin.
+
+Recovery uses WordPress's expiring, single-use reset keys. Customer links never reveal `wp-login.php`. Form POSTs use a WordPress nonce and a browser-bound HttpOnly/SameSite cookie. Password attempts are limited to 10 per direct IP and 20 per submitted identity per 15 minutes; recovery/signup/reset each allow 5 per IP in that interval. Database locks serialize related requests. Unknown recovery and signup identities receive a generic result. Email delivery uses the site's WordPress mail configuration; configure and test SMTP on the target site. SMS-only accounts without an email must use SMS login to recover access.
+
+Exclude the configured login page, My Account and `tenoweb_auth` URLs from full-page caching. Core authentication/registration/reset validation and WooCommerce login-form/error hooks are retained; validate any third-party CAPTCHA, membership and hidden-login plugin on staging. No broad login-URL override or custom password hashing is installed.
+
+## Independent dashboards
+
+Login/Signup has its own blue top-level menu, dashboard and credit item. Orders SMS has a separate teal menu/dashboard and credit item. The SMS.ir credential and cached balance remain shared when both plugins are installed; templates, policies and logs remain separate. Login settings require `manage_options`; Orders SMS settings use `manage_woocommerce`.

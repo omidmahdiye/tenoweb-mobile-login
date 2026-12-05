@@ -2,7 +2,7 @@
 defined('WP_UNINSTALL_PLUGIN') || exit;
 $cleanup=function() {
 global $wpdb;
-$names=$wpdb->get_col("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'tenoweb\\_otp\\_%' OR option_name LIKE 'tenoweb\\_rate\\_%' OR option_name LIKE 'tenoweb\\_ip\\_lock\\_%' OR option_name LIKE 'tenoweb\\_phone\\_lock\\_%'");
+$names=$wpdb->get_col("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'tenoweb\\_otp\\_%' OR option_name LIKE 'tenoweb\\_rate\\_%' OR option_name LIKE 'tenoweb\\_ip\\_lock\\_%' OR option_name LIKE 'tenoweb\\_phone\\_lock\\_%' OR option_name LIKE 'tenoweb\\_password\\_lock\\_%'");
 foreach($names as $name) delete_option($name);
 delete_option('tenoweb_mobile_settings');
 delete_option('tenoweb_mobile_logs');

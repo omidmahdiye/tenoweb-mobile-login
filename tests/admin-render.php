@@ -7,6 +7,9 @@ function get_option($key,$default=false) {
     if($key==='tenoweb_mobile_logs') return array(array('time'=>'2026-10-18 12:30:00','event'=>'sent','phone'=>'0912***89','status'=>''),array('time'=>'2026-10-18 12:31:00','event'=>'login','phone'=>'0912***89','status'=>''));
     return $default;
 }
+function get_pages($args){return array();}
+function home_url($path=''){return 'https://shop.example/';}
+function add_query_arg($args,$url){return $url.'?'.http_build_query($args);}
 function delete_option(...$args) {}
 function current_user_can($cap) {return true;}
 function get_transient($key) {return array('value'=>2500);}

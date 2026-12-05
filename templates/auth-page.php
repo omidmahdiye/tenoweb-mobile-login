@@ -1,0 +1,2 @@
+<?php defined('ABSPATH') || exit; ?>
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="<?php bloginfo('charset'); ?>"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?php echo esc_html(get_bloginfo('name')); ?> — ورود به حساب</title><?php wp_head(); ?></head><body class="teno-auth-page"><?php wp_body_open(); ?><main class="teno-auth-shell"><a class="teno-auth-home" href="<?php echo esc_url(home_url('/')); ?>"><?php echo esc_html(get_bloginfo('name')); ?></a><?php echo $this->shortcode(); ?></main><?php wp_footer(); ?></body></html>

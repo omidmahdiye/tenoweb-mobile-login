@@ -33,9 +33,14 @@ final class Tenoweb_OTP_Admin_View {
         echo '<div class="tw-surface"><div class="tw-subheading"><h3>قالب کد ورود</h3><span class="tw-pill">SMS.ir Verify</span></div><p class="tw-help">قالب باید در پنل پیامکی شما تایید شده باشد و یک بخش برای کد ورود داشته باشد.</p><div class="tw-fields tw-fields--two">';
         self::field($s,'template_id','شناسه قالب','شناسه عددی قالب کد تایید در SMS.ir.',0,PHP_INT_MAX);
         self::field($s,'parameter','نام پارامتر کد','برای #CODE# در متن قالب، CODE وارد کنید.',1,99,'text');
-        echo '</div><div class="tw-note">تا زمانی که کلید و شناسه قالب تنظیم نشده باشند، فرم ورود معمول ووکامرس نمایش داده می‌شود.</div></div></section>';
+        echo '</div><div class="tw-note">برای ورود پیامکی، کلید و شناسه قالب را ذخیره کنید. ورود با رمز و ثبت‌نام ایمیلی را جداگانه در بخش تجربه ورود کنترل کنید.</div></div></section>';
         Tenoweb_Mobile_Admin_UI::panel('login','تجربه ورود مشتری','طول کد و زمان انتظار برای ارسال مجدد را تنظیم کنید.');
         echo '<div class="tw-split"><div class="tw-surface"><div class="tw-fields">';
+        self::toggle($s,'password_login','ورود و بازیابی با رمز عبور','با غیرفعال کردن، حساب‌های مشتری و مشترک فقط با پیامک وارد می‌شوند؛ ورود مدیران وردپرس حفظ می‌شود.');
+        self::toggle($s,'password_signup','ثبت‌نام با ایمیل و رمز عبور','به ورود با رمز نیاز دارد. کاربر پیوند ایمیل را باز می‌کند و سپس رمز خود را انتخاب می‌کند.');
+        echo '<div class="tw-field"><label for="tenoweb-login-page">برگه ورود اختصاصی</label><select id="tenoweb-login-page" name="tenoweb_mobile_settings[login_page]"><option value="0">خودکار: حساب ووکامرس یا صفحه داخلی افزونه</option>';
+        foreach(get_pages(array('post_status'=>'publish')) as $page) echo '<option value="'.(int)$page->ID.'" '.selected($s['login_page'],$page->ID,false).'>'.esc_html($page->post_title).'</option>';
+        echo '</select><p class="tw-help">در برگه انتخاب‌شده کد کوتاه <code dir="ltr">[teno_sms_login]</code> را قرار دهید. بدون برگه اختصاصی، صفحه داخلی به‌صورت خودکار آماده است.</p><a class="tw-button tw-button--secondary" href="'.esc_url(Tenoweb_Mobile_Login::account_url()).'" target="_blank" rel="noopener">مشاهده صفحه ورود</a></div>';
         self::field($s,'digits','طول کد تایید','بین 4 تا 8 رقم؛ برای اغلب فروشگاه‌ها 6 رقم مناسب است.');
         self::field($s,'resend','فاصله ارسال مجدد (ثانیه)','مشتری پیش از پایان این زمان نمی‌تواند کد دیگری درخواست کند.',10,3600);
         echo '</div><div class="tw-note">اعتبار کد 10 دقیقه است. ارسال مجدد، کد را تغییر می‌دهد؛ زمان انقضا و تعداد تلاش‌ها تمدید نمی‌شود.</div></div><aside class="tw-preview"><span class="tw-preview-label">پیش‌نمایش تجربه مشتری</span><div class="tw-phone"><span class="tw-phone-speaker"></span><span class="tw-preview-icon">'.Tenoweb_Mobile_Admin_UI::icon('login').'</span><h3>کد تایید را وارد کنید</h3><p>کد به شماره <b dir="ltr">0912•••89</b> ارسال شد.</p><div class="tw-code-preview" data-code-preview dir="ltr">';
@@ -47,7 +52,7 @@ final class Tenoweb_OTP_Admin_View {
         self::field($s,'phone_limit','حداکثر ارسال به هر شماره','در بازه شمارش بالا، چند پیامک به یک شماره مجاز است؟',1,100);
         self::field($s,'ip_limit','حداکثر ارسال از هر IP','کاربران یک شبکه ممکن است IP مشترک داشته باشند.',1,1000);
         self::field($s,'attempts','حداکثر تلاش برای هر کد','ارسال مجدد، شمارنده تلاش‌های ناموفق را صفر نمی‌کند.',1,20);
-        echo '</div><div class="tw-note">حساب مدیران و حساب‌های غیرمشتری با کد پیامکی وارد نمی‌شوند. ورود با رمز عبور همچنان در دسترس است.</div></div></section>';
+        echo '</div><div class="tw-note">ورود پیامکی فقط برای نقش مشتری و مشترک است. مدیران از مسیر مدیریت وردپرس وارد می‌شوند؛ تنظیم رمز مشتریان روی دسترسی مدیران اثر ندارد.</div></div></section>';
         Tenoweb_Mobile_Admin_UI::panel('preferences','تنظیمات تکمیلی','ثبت رویداد و سازگاری با فرآیند خرید فروشگاه.');
         echo '<div class="tw-surface tw-toggle-list">';
         self::toggle($s,'logging','ثبت گزارش ورود','تا 200 رویداد با شماره ماسک‌شده نگهداری می‌شود. غیرفعال کردن این گزینه گزارش‌های قبلی را پاک می‌کند.');

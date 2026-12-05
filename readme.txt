@@ -1,8 +1,8 @@
-=== Tenoweb Mobile Login for WooCommerce ===
+=== Teno SMS Login/Signup ===
 Tags: woocommerce, sms, sms-ir, persian
 Requires at least: 6.5
 Requires PHP: 7.4
-Stable tag: 1.4.1
+Stable tag: 1.5.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -10,16 +10,17 @@ SMS.ir one-time-code customer login with Persian UI and Iranian mobile-number no
 
 == Description ==
 
-SMS.ir one-time-code customer login with Persian UI and Iranian mobile-number normalization. Requires WooCommerce and an SMS.ir account with an approved template and credit.
+SMS.ir one-time-code customer login with Persian UI and Iranian mobile-number normalization. WooCommerce is optional. SMS login requires an SMS.ir account with an approved template and credit.
 
 The companion Tenoweb plugin is optional. Both share the SMS.ir API key stored in WordPress settings; TENOWEB_SMS_API_KEY in wp-config.php overrides it.
 
 == Installation ==
 
-1. Activate WooCommerce.
+1. Install on WordPress; WooCommerce is optional.
 2. Upload the installable plugin ZIP through Plugins > Add New.
 3. Configure the API key and approved SMS.ir template.
-4. Validate on staging before enabling on a live store.
+4. Open Teno SMS Login/Signup > تجربه ورود to configure password login/signup and an optional page containing [teno_sms_login].
+5. Use the dashboard login-page link; standalone sites have a built-in page. Validate on staging before enabling on a live site.
 
 == External services ==
 
@@ -39,6 +40,12 @@ The OTP form and optional email setting support classic checkout only. Use My Ac
 Security and reliability update. Request a fresh OTP after upgrading. Existing accounts must have verified mobile metadata; billing phone alone no longer grants login.
 
 == Changelog ==
+
+= 1.5.0 =
+* Standalone WordPress SMS authentication with optional WooCommerce integration, built-in login page and shortcode.
+* Matching mobile-friendly password recovery, reset and email-signup screens.
+* Admin-controlled customer password authentication and email signup with server-side enforcement.
+* Independent blue Login/Signup dashboard, menu, toolbar item and widget.
 
 = 1.4.1 =
 * Keep customer password login and recovery on WooCommerce pages without linking to wp-login.php.

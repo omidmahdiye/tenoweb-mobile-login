@@ -32,7 +32,7 @@ $password_url=Tenoweb_Mobile_Login::password_url($is_checkout_flow);
     <div class="tenoweb-trap" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
     <p id="<?php echo esc_attr($form_id); ?>-status" class="tenoweb-status" role="status" aria-live="polite" aria-atomic="true"></p>
     <button class="tenoweb-retry" type="button" hidden>تلاش دوباره برای اتصال</button>
-    <footer class="tenoweb-login-footer"><a href="<?php echo esc_url($password_url); ?>">ورود با رمز عبور</a></footer>
-    <noscript><p class="tenoweb-no-script">برای ورود پیامکی جاوااسکریپت را فعال کنید یا از ورود با رمز عبور استفاده کنید.</p></noscript>
+    <?php if(Tenoweb_Mobile_Login::password_enabled()): ?><footer class="tenoweb-login-footer"><a href="<?php echo esc_url($password_url); ?>">ورود با رمز عبور</a></footer><?php endif; ?>
+    <noscript><p class="tenoweb-no-script">برای ورود پیامکی جاوااسکریپت را فعال کنید و دوباره تلاش کنید.</p></noscript>
 </form>
 <?php do_action('woocommerce_after_customer_login_form'); ?>

@@ -101,7 +101,7 @@ final class Tenoweb_Mobile_Login_Updater {
         $release = $this->release();
         if(!$release) return $result;
         $info = array(
-            'name' => 'Tenoweb Mobile Login for WooCommerce',
+            'name' => 'Teno SMS Login/Signup',
             'slug' => $this->slug,
             'version' => $release['version'],
             'author' => 'Tenoweb',
@@ -110,7 +110,7 @@ final class Tenoweb_Mobile_Login_Updater {
             'requires_php' => $release['requires_php'],
             'download_link' => $release['package'],
             'sections' => array(
-                'description' => '<p>'.esc_html('Tenoweb Mobile Login for WooCommerce — releases and documentation on GitHub.').'</p>',
+                'description' => '<p>'.esc_html('Teno SMS Login/Signup — releases and documentation on GitHub.').'</p>',
                 'changelog' => '<pre style="white-space:pre-wrap">'.esc_html($release['notes']).'</pre>',
             ),
         );

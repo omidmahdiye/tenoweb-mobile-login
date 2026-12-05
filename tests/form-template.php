@@ -2,6 +2,9 @@
 define('ABSPATH',__DIR__);
 $logged_in=false;$checkout=false;$hooks=0;
 function is_user_logged_in(){return $GLOBALS['logged_in'];}
+function home_url($path=''){return 'https://shop.example/';}
+function wp_salt($key){return 'test';}
+function esc_html($value){return esc_attr($value);}
 function is_checkout(){return $GLOBALS['checkout'];}
 function do_action(...$args){$GLOBALS['hooks']++;}
 function wp_unique_id($prefix){static $id=0;return $prefix.++$id;}
@@ -15,7 +18,7 @@ function get_option($name,$default=false){return $name==='tenoweb_mobile_setting
 function add_query_arg($args,$url){return $url.'?'.http_build_query($args);}
 function wc_get_endpoint_url($endpoint,$value,$url){return $url.$endpoint.'/';}
 function wp_unslash($value){return stripslashes($value);}
-function wp_nonce_field($action,$name){if($action!=='woocommerce-login')throw new RuntimeException('Wrong nonce action');echo '<input name="'.$name.'" value="test-nonce">';}
+function wp_nonce_field($action,$name){if($action!=='teno_customer_auth')throw new RuntimeException('Wrong nonce action');echo '<input name="'.$name.'" value="test-nonce">';}
 require dirname(__DIR__).'/tenoweb-mobile-login.php';
 function esc_attr($value){return htmlspecialchars($value,ENT_QUOTES,'UTF-8');}
 function esc_url($value){return esc_attr($value);}
@@ -35,10 +38,10 @@ $_GET=array('tenoweb_login'=>'password','tenoweb_return'=>'checkout');
 if(basename($plugin->template('original','myaccount/form-login.php',''))!=='form-password.php' || basename($plugin->template('original','checkout/form-login.php',''))!=='form-login.php')throw new RuntimeException('Wrong password template routing');
 $_POST=array('username'=>'<script>alert(1)</script>','password'=>'never-render-this-secret');
 ob_start();include dirname(__DIR__).'/templates/form-password.php';$password=ob_get_clean();
-foreach(array('method="post"','name="woocommerce-login-nonce"','name="login"','autocomplete="current-password"','https://shop.example/checkout/','https://shop.example/my-account/lost-password/') as $required)if(strpos($password,$required)===false)throw new RuntimeException('Missing password form feature: '.$required);
+foreach(array('method="post"','name="teno_nonce"','name="teno_action"','autocomplete="current-password"','https://shop.example/checkout/','tenoweb_login=forgot') as $required)if(strpos($password,$required)===false)throw new RuntimeException('Missing password form feature: '.$required);
 if(strpos($password,'<script>')!==false || strpos($password,'never-render-this-secret')!==false || strpos($account.$payment.$password,'wp-login.php')!==false)throw new RuntimeException('Unsafe password form output');
 $_GET['tenoweb_return']='https://evil.example/';
 ob_start();include dirname(__DIR__).'/templates/form-password.php';$safe=ob_get_clean();
-if(strpos($safe,'value="https://shop.example/my-account/"')===false || strpos($safe,'evil.example')!==false)throw new RuntimeException('Untrusted password redirect');
+if(strpos($safe,'href="https://shop.example/my-account/"')===false || strpos($safe,'evil.example')!==false)throw new RuntimeException('Untrusted password redirect');
 $logged_in=true;ob_start();include dirname(__DIR__).'/templates/form-password.php';if(ob_get_clean()!=='')throw new RuntimeException('Password form shown while signed in');
 echo "Customer password route, nonce, recovery, escaping and safe redirects passed.\n";

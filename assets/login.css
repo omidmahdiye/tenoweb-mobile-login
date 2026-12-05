@@ -448,7 +448,13 @@ form.tenoweb-mobile .tenoweb-status[data-kind="announcement"] {
 form.tenoweb-password .tenoweb-password-label {
     margin-top: 20px;
 }
-form.tenoweb-password input:is([name="username"], [name="password"]) {
+form.tenoweb-password
+    input:is(
+        [name="username"],
+        [name="password"],
+        [name="email"],
+        [name="password_confirm"]
+    ) {
     font-size: 16px;
     letter-spacing: normal;
 }
@@ -479,4 +485,43 @@ form.tenoweb-password .tenoweb-password-recovery a {
     color: var(--tenoweb-login-accent);
     text-decoration: underline;
     text-underline-offset: 4px;
+}
+
+form.tenoweb-password .tenoweb-primary {
+    margin-top: 20px;
+}
+form.tenoweb-password .tenoweb-password-recovery {
+    display: flex;
+    flex-direction: column;
+}
+.teno-auth-page {
+    margin: 0;
+    background: #f3f6fb;
+}
+.teno-auth-shell {
+    min-height: 100svh;
+    padding: 32px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+}
+.teno-auth-home {
+    font:
+        600 18px/1.8 TenowebLogin,
+        Tahoma,
+        sans-serif;
+    color: #23395a;
+    margin-bottom: 20px;
+}
+.tenoweb-account {
+    font:
+        16px/1.8 TenowebLogin,
+        Tahoma,
+        sans-serif;
+    background: white;
+    padding: 32px;
+    border-radius: 16px;
+    text-align: center;
 }

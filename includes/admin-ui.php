@@ -12,7 +12,7 @@ final class Tenoweb_Mobile_Admin_UI {
         if($registered) return;
         $registered=true;
         add_action('wp_ajax_'.self::SLUG.'_connection',function() use($key_callback) {
-            if(!current_user_can('manage_woocommerce')) wp_send_json_error(array('message'=>'اجازه بررسی اتصال را ندارید.'),403);
+            if(!current_user_can('manage_options')) wp_send_json_error(array('message'=>'اجازه بررسی اتصال را ندارید.'),403);
             check_ajax_referer(self::SLUG.'_connection','nonce');
             $key=call_user_func($key_callback);
             if(!$key) wp_send_json_error(array('message'=>'ابتدا کلید API را وارد و ذخیره کنید.'),400);
@@ -48,7 +48,7 @@ final class Tenoweb_Mobile_Admin_UI {
 
     public static function together() { return class_exists(self::KIND==='mobile' ? 'Tenoweb_Order_SMS' : 'Tenoweb_Mobile_Login'); }
     public static function page_url($logs=false) { return admin_url('admin.php?page='.(self::KIND==='mobile' ? 'tenoweb-mobile' : 'tenoweb-order-sms').($logs ? '&tab=logs' : '')); }
-    public static function title() { return self::KIND==='mobile' ? 'ورود با موبایل' : 'پیامک سفارش‌ها'; }
+    public static function title() { return 'Teno SMS Login/Signup'; }
     public static function navigation() {
         return self::KIND==='mobile' ? array('connection'=>'اتصال پیامکی','login'=>'تجربه ورود','security'=>'امنیت و محدودیت‌ها','preferences'=>'تنظیمات تکمیلی','guide'=>'راهنما') : array('rules'=>'قوانین ارسال','connection'=>'اتصال و دریافت‌کنندگان','preferences'=>'تنظیمات گزارش','guide'=>'راهنما');
     }
@@ -58,8 +58,7 @@ final class Tenoweb_Mobile_Admin_UI {
         echo '<div class="tw-app '.(self::KIND==='mobile' ? 'tenoweb-otp' : 'tenoweb-os').'" dir="rtl" data-default-panel="'.$first.'" data-product="'.self::KIND.'">';
         echo '<header class="tw-masthead"><a class="tw-brand" href="'.esc_url(self::page_url()).'"><span class="tw-brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>tenoweb<span class="tw-brand-caption">مدیریت ارتباط با مشتری</span></span></a><span class="tw-provider">Tenoweb | SMS.ir</span></header>';
         echo '<div class="tw-product-bar"><nav aria-label="افزونه‌های Tenoweb"><a class="is-current" aria-current="page" href="'.esc_url(self::page_url()).'">'.self::icon(self::KIND==='mobile' ? 'login' : 'rules').esc_html(self::title()).'</a>';
-        if(self::together()) echo '<a href="'.esc_url(admin_url('admin.php?page='.(self::KIND==='mobile' ? 'tenoweb-order-sms' : 'tenoweb-mobile'))).'">'.self::icon(self::KIND==='mobile' ? 'rules' : 'login').(self::KIND==='mobile' ? 'پیامک سفارش‌ها' : 'ورود با موبایل').'</a>';
-        echo '</nav><span class="tw-mode">'.(self::together() ? 'دو افزونه، یک اتصال پیامکی' : 'پنل مستقل').'</span></div>';
+        echo '</nav><span class="tw-mode">'.'پنل مستقل'.'</span></div>';
         echo '<div class="tw-workspace"><aside class="tw-rail"><span class="tw-rail-label">مدیریت افزونه</span><nav aria-label="بخش‌های پنل">';
         foreach(self::navigation() as $id=>$label) echo '<a href="'.esc_url(self::page_url().'#'.$id).'" '.(!$logs ? 'data-panel-link="'.$id.'"' : '').' class="tw-rail-link '.(!$logs && $id===$first ? 'is-current' : '').'">'.self::icon($id).'<span>'.esc_html($label).'</span></a>';
         echo '<a class="tw-rail-link '.($logs ? 'is-current' : '').'" '.($logs ? 'aria-current="page"' : '').' href="'.esc_url(self::page_url(true)).'">'.self::icon('logs').'<span>گزارش فعالیت</span></a></nav><div class="tw-rail-note">'.self::icon('security').'<strong>اطلاعات شما، در سایت شما</strong><p>شماره‌ها در گزارش ماسک می‌شوند. کد ورود و کلید API در خروجی گزارش نیستند.</p></div></aside>';
@@ -95,6 +94,6 @@ final class Tenoweb_Mobile_Admin_UI {
     }
 
     public static function close() {
-        echo '</div></div><footer class="tw-footer"><span>Tenoweb · مدیریت ارتباط با مشتری</span><span>ساخته‌شده برای ووکامرس</span></footer><dialog class="tw-dialog" aria-labelledby="tw-dialog-title"><form method="dialog"><span class="tw-dialog-symbol">!</span><h2 id="tw-dialog-title">تایید تغییر</h2><p data-dialog-message></p><div class="tw-actions"><button class="tw-button tw-button--quiet" value="cancel" autofocus>انصراف</button><button class="tw-button tw-button--danger" value="confirm">تایید و ادامه</button></div></form></dialog></div>';
+        echo '</div></div><footer class="tw-footer"><span>Tenoweb · مدیریت ارتباط با مشتری</span><span>وردپرس و ووکامرس</span></footer><dialog class="tw-dialog" aria-labelledby="tw-dialog-title"><form method="dialog"><span class="tw-dialog-symbol">!</span><h2 id="tw-dialog-title">تایید تغییر</h2><p data-dialog-message></p><div class="tw-actions"><button class="tw-button tw-button--quiet" value="cancel" autofocus>انصراف</button><button class="tw-button tw-button--danger" value="confirm">تایید و ادامه</button></div></form></dialog></div>';
     }
 }

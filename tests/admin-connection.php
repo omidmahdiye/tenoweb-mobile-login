@@ -2,7 +2,7 @@
 define('ABSPATH',__DIR__);
 $actions=array();$allowed=true;$valid_nonce=true;$key='secret-api-key';$cache=array();$calls=0;$response=array('code'=>200,'body'=>'{"status":1,"data":2500}');
 function add_action($name,$callback){$GLOBALS['actions'][$name]=$callback;}
-function current_user_can($cap){return $cap==='manage_woocommerce' && $GLOBALS['allowed'];}
+function current_user_can($cap){return $cap==='manage_options' && $GLOBALS['allowed'];}
 function check_ajax_referer($action,$field){if(!$GLOBALS['valid_nonce'])throw new RuntimeException('nonce');}
 class JsonResult extends RuntimeException { public $success;public $data;public $status;public function __construct($success,$data,$status){$this->success=$success;$this->data=$data;$this->status=$status;} }
 function wp_send_json_error($data,$status=200){throw new JsonResult(false,$data,$status);}

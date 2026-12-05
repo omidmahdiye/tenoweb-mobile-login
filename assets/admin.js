@@ -2,6 +2,20 @@
     "use strict";
     const form = document.getElementById("tenoweb-otp-settings");
     if (form) {
+        const passwordLogin = form.querySelector(
+            '[name="tenoweb_mobile_settings[password_login]"]',
+        );
+        const passwordSignup = form.querySelector(
+            '[name="tenoweb_mobile_settings[password_signup]"]',
+        );
+        function syncPasswordOptions() {
+            if (!passwordLogin || !passwordSignup) return;
+            passwordSignup.disabled = !passwordLogin.checked;
+            if (!passwordLogin.checked) passwordSignup.checked = false;
+        }
+        passwordLogin?.addEventListener("change", syncPasswordOptions);
+        window.addEventListener("tenoweb:discard", syncPasswordOptions);
+        syncPasswordOptions();
         let dirty = false;
         window.addEventListener("tenoweb:discard", () => {
             dirty = false;
