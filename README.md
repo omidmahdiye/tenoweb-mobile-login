@@ -2,7 +2,7 @@
 
 SMS.ir one-time-code customer login with Persian UI and Iranian mobile-number normalization.
 
-Version **1.2.0** Â· GPL-2.0-or-later Â· PHP 7.4+ Â· WordPress 6.5+ Â· WooCommerce required.
+Version **1.2.1** Â· GPL-2.0-or-later Â· PHP 7.4+ Â· WordPress 6.5+ Â· WooCommerce required.
 
 ## Install
 
@@ -78,7 +78,7 @@ Local tags include `Tenoweb-Publisher: local`. The hosted release workflow skips
 To validate without signing in, pushing, tagging or publishing:
 
 ```powershell
-py -3 scripts/publish_local.py --tag v1.2.0 --dry-run
+py -3 scripts/publish_local.py --tag v1.2.1 --dry-run
 ```
 
 Use the version currently declared in the plugin for a dry run. Existing WordPress update discovery continues using the same public GitHub releases regardless of which publishing method created them.

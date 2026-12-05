@@ -2,7 +2,7 @@
 Tags: woocommerce, sms, sms-ir, persian
 Requires at least: 6.5
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,10 @@ The OTP form and optional email setting support classic checkout only. Use My Ac
 Security and reliability update. Request a fresh OTP after upgrading. Existing accounts must have verified mobile metadata; billing phone alone no longer grants login.
 
 == Changelog ==
+
+= 1.2.1 =
+* Maintenance release published through the tested local release process.
+* Supports testing the native WordPress upgrade from 1.2.0.
 
 = 1.2.0 =
 * Native WordPress updates and release details from public GitHub releases.
