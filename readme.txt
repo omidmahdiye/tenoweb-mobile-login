@@ -2,7 +2,7 @@
 Tags: woocommerce, sms, sms-ir, persian
 Requires at least: 6.5
 Requires PHP: 7.4
-Stable tag: 1.3.2
+Stable tag: 1.4.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,12 @@ The OTP form and optional email setting support classic checkout only. Use My Ac
 Security and reliability update. Request a fresh OTP after upgrading. Existing accounts must have verified mobile metadata; billing phone alone no longer grants login.
 
 == Changelog ==
+
+= 1.4.0 =
+* Redesigned responsive customer login with English digits, large touch targets, SMS autofill and paste.
+* Clear validation, loading states, connection retry, expiry and resend feedback.
+* Classic checkout logins return to checkout; signed-in customers no longer see the login form.
+* Scoped styles and configurable colors with a locally bundled Persian font.
 
 = 1.3.2 =
 * Use English digits consistently in dashboard counters, pagination, credit, previews, help text and validation messages.

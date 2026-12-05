@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.0 — 2026-12-05
+
+- Redesign customer phone and OTP screens with scoped styling, local Persian typography, English digits, clear steps and large touch targets.
+- Support single-field SMS autofill/paste, automatic complete-code submission, accessible labels, keyboard navigation and quiet expiry/resend timers.
+- Add client-side phone/code validation, request timeouts, explicit connection recovery, loading/success states and duplicate-submit protection.
+- Preserve server resend limits when editing a number; recover existing sessions without automatically sending another SMS.
+- Return classic-checkout logins to checkout and hide the login form for already authenticated customers.
+- Keep password login available and expose CSS color variables for store branding.
+- Verify desktop and 320px/390px layouts, real local WooCommerce login/checkout flows with mocked SMS, and failure recovery.
+
 ## 1.3.2 — 2026-12-05
 
 - Standardize plugin-provided numbers to English digits in dashboard text, previews, validation messages, credit balances, counters and pagination.

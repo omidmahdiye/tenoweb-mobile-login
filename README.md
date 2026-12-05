@@ -2,9 +2,23 @@
 
 SMS.ir one-time-code customer login with Persian UI and Iranian mobile-number normalization.
 
-Version **1.3.2** · GPL-2.0-or-later · PHP 7.4+ · WordPress 6.5+ · WooCommerce required.
+Version **1.4.0** · GPL-2.0-or-later · PHP 7.4+ · WordPress 6.5+ · WooCommerce required.
 
 ## Install
+
+The customer form uses a responsive Persian RTL layout with English digits, a single SMS-autofill code field, clear validation, expiry/resend countdowns and connection recovery. Verification submits automatically when the code is complete; the explicit submit button also supports retry. Password login stays available. Classic-checkout logins return to checkout; My Account logins return to My Account unless the existing redirect filter overrides the destination.
+
+Styles are scoped to `form.tenoweb-mobile`. The bundled font is served locally. To match a store's brand, add CSS such as:
+
+```css
+.tenoweb-mobile {
+  --tenoweb-login-accent: #126c52;
+  --tenoweb-login-ink: #152c4b;
+  --tenoweb-login-surface: #ffffff;
+}
+```
+
+The page's surrounding header, title and layout still come from the active theme. The OTP form continues to support My Account and classic checkout; this release does not add Checkout Blocks support.
 
 Download the installable ZIP from this repository's Releases, then use **WordPress → Plugins → Add New → Upload Plugin**. Activate WooCommerce first. The two Tenoweb plugins work independently and can also share one SMS.ir API key.
 

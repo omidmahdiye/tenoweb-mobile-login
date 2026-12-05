@@ -33,11 +33,14 @@ class TestWoo { public $session; public function initialize_session() {$this->se
 function WC() {static $woo; return $woo??($woo=new TestWoo());}
 function wc_set_customer_auth_cookie($id) {global $auth; $auth=true; WC()->session->init_session_cookie();}
 function wc_get_page_permalink($name) {return 'https://shop.example/my-account/';}
+function wc_get_checkout_url() {return 'https://shop.example/checkout/';}
 function apply_filters($hook,$value,...$args) {return $value;}
 function wp_validate_redirect($url,$fallback) {return $url;}
 function wp_send_json_success($data) {
     global $auth,$hook,$options,$state_key,$mode;
     if(!$auth || !$hook || isset($options[$state_key]) || ob_get_level()!==0) {fwrite(STDERR,'Login assertion failed'); exit(1);}
+    $expected=$mode==='checkout' ? 'https://shop.example/checkout/' : 'https://shop.example/my-account/';
+    if($data['redirect']!==$expected) {fwrite(STDERR,'Unexpected login destination');exit(1);}
     echo $mode." login passed\n"; exit(0);
 }
 function wp_send_json_error($data) {
@@ -51,6 +54,8 @@ require dirname(__DIR__).'/tenoweb-mobile-login.php';
 $_COOKIE['tenoweb_mobile_session']=str_repeat('a',64);
 $_REQUEST['action']='tenoweb_mobile_verify'; $_SERVER['REQUEST_METHOD']='POST'; $_SERVER['REMOTE_ADDR']='127.0.0.1';
 $_POST=array('phone'=>'09123456789','token'=>'test-csrf','code'=>$mode==='wrong' ? '99999' : '12345');
+if($mode==='checkout') $_POST['context']='checkout';
+if($mode==='external-context') $_POST['context']='https://evil.example/';
 $state_key='tenoweb_otp_'.hash_hmac('sha256',str_repeat('a',64),'test-salt');
 $expires=$mode==='expired' ? time()-1 : time()+600;
 $options[$state_key]=array('csrf'=>'test-csrf','started'=>time()-5,'phone'=>'09123456789','numbers'=>array('09123456789'=>array('hash'=>hash_hmac('sha256','12345','test-salt'),'attempts'=>0,'digits'=>5,'expires'=>$expires)));
